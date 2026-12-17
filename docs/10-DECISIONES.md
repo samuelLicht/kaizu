@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 001 | Tauri 2 + Rust + React | liviano, nativo en Windows, conocido por NOVA | tomada |
 | 002 | SQLite con FTS5 y sqlite-vec | una sola base local para texto, palabras y vectores | tomada |
-| 003 | Motor de IA en proceso aparte; llama-server u Ollama | se decide midiendo | [PoC 1] |
+| 003 | Motor de IA en proceso aparte: llama-server con Vulkan, y su versión solo CPU para equipos sin tarjeta | prueba 1: pesa 77 MB contra 2,3 GB de Ollama, arranca más rápido, escribe más rápido en CPU (14 contra 9,9 tok/s con 4B) y en tarjeta queda cerca (70 contra 76 tok/s con 9B); Vulkan sirve también en tarjetas AMD e Intel | tomada |
 | 004 | Qwen3.5 por perfil + Qwen3-Embedding-0.6B | Apache-2.0, español, tamaños pequeños | tomada |
 | 005 | PDF.js para ver y extraer; DOCX en Rust | sin AGPL y sin binarios extra | tomada |
 | 006 | Sin Python | un instalador y menos memoria | tomada |

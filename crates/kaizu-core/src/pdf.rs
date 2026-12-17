@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 
 use serde::Deserialize;
 
-use crate::extract::{Block, Extracted, Section};
+use crate::extract::{Block, BlockKind, Extracted, Section};
 use crate::{Error, Result};
 
 /// Una línea de texto de una página. Las medidas van en puntos, con `y` contada
@@ -40,6 +40,149 @@ pub struct OutlineItem {
 /// Topes para no guardar un PDF desmedido.
 const MAX_PAGES: usize = 5_000;
 const MAX_CHARS: usize = 40_000_000;
+/// Sin índice en el PDF, los títulos detectados por tamaño arman el índice hasta este tope.
+const MAX_DETECTED_SECTIONS: usize = 2_000;
+
+/// Un párrafo ya armado, con lo que hace falta para saber si es un título.
+struct Para {
+    text: String,
+    page: u32,
+    lines: usize,
+    /// Alto de la letra más grande del párrafo.
+    size: f32,
+}
+
+/// Une un párrafo que sigue en la página siguiente: la página termina a mitad de
+/// oración (sin punto, en una palabra o una coma) o la siguiente empieza en minúscula.
+fn join_across_pages(paras: Vec<Para>, words: &Vocabulary) -> Vec<Para> {
+    let mut out: Vec<Para> = Vec::with_capacity(paras.len());
+    for p in paras {
+        if let Some(prev) = out.last_mut() {
+            let continues = p.page == prev.page + 1
+                && !ends_sentence(&prev.text)
+                && (p.size - prev.size).abs() <= prev.size.max(1.0) * 0.2
+                && (p.text.chars().next().is_some_and(char::is_lowercase)
+                    || prev
+                        .text
+                        .chars()
+                        .last()
+                        .is_some_and(|c| c.is_alphabetic() || c == ','));
+            if continues {
+                append_line(&mut prev.text, &p.text, words);
+                prev.lines += p.lines;
+                continue;
+            }
+        }
+        out.push(p);
+    }
+    out
+}
+
+/// Tamaños de letra que se usan para títulos, del más grande al más chico
+/// (máximo tres niveles). El cuerpo es el tamaño que cubre más líneas.
+fn heading_sizes(paras: &[Para]) -> Vec<f32> {
+    let mut by_size: HashMap<i32, usize> = HashMap::new();
+    for p in paras {
+        if p.size > 0.0 {
+            *by_size.entry((p.size * 2.0).round() as i32).or_default() += p.lines;
+        }
+    }
+    let Some((&body, _)) = by_size.iter().max_by_key(|(k, n)| (**n, -**k)) else {
+        return Vec::new();
+    };
+    let body = body as f32 / 2.0;
+    let mut sizes: Vec<f32> = paras
+        .iter()
+        .filter(|p| looks_like_heading(p, body))
+        .map(|p| (p.size * 2.0).round() / 2.0)
+        .collect();
+    sizes.sort_by(|a, b| b.total_cmp(a));
+    sizes.dedup();
+    sizes.truncate(3);
+    // El último nivel también cubre los tamaños más chicos que sigan siendo títulos.
+    sizes.push(body * 1.15);
+    sizes
+}
+
+fn looks_like_heading(p: &Para, body: f32) -> bool {
+    p.lines <= 3
+        && p.size >= body * 1.15
+        && p.text.chars().count() <= 160
+        && p.text.chars().any(char::is_alphabetic)
+        && !p.text.trim_end().ends_with(['.', ',', ';'])
+}
+
+fn heading_level(p: &Para, sizes: &[f32]) -> Option<u8> {
+    let (&floor, levels) = sizes.split_last()?;
+    if !looks_like_heading(p, floor / 1.15) {
+        return None;
+    }
+    let size = (p.size * 2.0).round() / 2.0;
+    let level = levels
+        .iter()
+        .position(|s| size >= *s)
+        .unwrap_or(levels.len().saturating_sub(1));
+    Some(level as u8 + 1)
+}
+
+/// Letras y números en minúscula, para comparar un marcador con el texto de la página.
+fn title_key(text: &str) -> String {
+    text.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+/// El índice del PDF manda: cada entrada apunta al bloque de su página que tiene
+/// su mismo texto, que pasa a ser título. Si no se encuentra, a lo primero de la página.
+fn outline_sections(
+    outline: Vec<OutlineItem>,
+    blocks: &mut [Block],
+    page_count: u32,
+) -> Vec<Section> {
+    outline
+        .into_iter()
+        .filter(|o| o.page >= 1 && o.page <= page_count.max(1))
+        .filter_map(|o| {
+            let title = clean_spaces(&o.title);
+            if title.is_empty() {
+                return None;
+            }
+            let level = o.level.clamp(1, 9);
+            let key = title_key(&title);
+            let first = blocks
+                .iter()
+                .position(|b| b.page.is_some_and(|p| p >= o.page))
+                .unwrap_or(blocks.len());
+            let matched = (!key.is_empty())
+                .then(|| {
+                    blocks[first..]
+                        .iter()
+                        .take_while(|b| b.page.is_some_and(|p| p <= o.page + 1))
+                        .position(|b| {
+                            let k = title_key(&b.text);
+                            k == key || (b.text.chars().count() <= 200 && k.starts_with(&key))
+                        })
+                        .map(|i| first + i)
+                })
+                .flatten();
+            let block = match matched {
+                Some(i) => {
+                    blocks[i].kind = BlockKind::Heading;
+                    blocks[i].level = Some(level);
+                    i
+                }
+                None => first,
+            };
+            Some(Section {
+                title: title.chars().take(300).collect(),
+                level,
+                page: Some(o.page),
+                block,
+            })
+        })
+        .collect()
+}
 
 pub fn build(pages: Vec<Page>, outline: Vec<OutlineItem>) -> Result<Extracted> {
     if pages.len() > MAX_PAGES {
@@ -75,37 +218,54 @@ pub fn build(pages: Vec<Page>, outline: Vec<OutlineItem>) -> Result<Extracted> {
     let pages = remove_running_lines(pages);
     let words = Vocabulary::from_pages(&pages);
 
-    let mut blocks = Vec::new();
+    // Párrafos de cada página, con el tamaño de letra de sus líneas.
+    let mut paras: Vec<Para> = Vec::new();
     for (i, lines) in pages.iter().enumerate() {
         let page = i as u32 + 1;
         for para in paragraphs(lines) {
             let text = join_lines(&para, &words);
             if !text.is_empty() {
-                blocks.push(Block::paragraph(text, Some(page)));
+                paras.push(Para {
+                    text,
+                    page,
+                    lines: para.len(),
+                    size: para.iter().map(|l| l.h).fold(0.0, f32::max),
+                });
             }
         }
     }
+    let paras = join_across_pages(paras, &words);
+    let heading_levels = heading_sizes(&paras);
 
-    let sections = outline
-        .into_iter()
-        .filter(|o| o.page >= 1 && o.page <= page_count.max(1))
-        .filter_map(|o| {
-            let title = clean_spaces(&o.title);
-            if title.is_empty() {
-                return None;
-            }
-            let block = blocks
-                .iter()
-                .position(|b| b.page.is_some_and(|p| p >= o.page))
-                .unwrap_or(blocks.len());
-            Some(Section {
-                title: title.chars().take(300).collect(),
-                level: o.level.clamp(1, 9),
-                page: Some(o.page),
-                block,
-            })
+    let mut blocks: Vec<Block> = paras
+        .iter()
+        .map(|p| match heading_level(p, &heading_levels) {
+            Some(level) => Block {
+                kind: BlockKind::Heading,
+                level: Some(level),
+                page: Some(p.page),
+                text: p.text.clone(),
+            },
+            None => Block::paragraph(p.text.clone(), Some(p.page)),
         })
         .collect();
+
+    let sections = if outline.is_empty() {
+        blocks
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| b.kind == BlockKind::Heading)
+            .take(MAX_DETECTED_SECTIONS)
+            .map(|(i, b)| Section {
+                title: b.text.chars().take(300).collect(),
+                level: b.level.unwrap_or(1),
+                page: b.page,
+                block: i,
+            })
+            .collect()
+    } else {
+        outline_sections(outline, &mut blocks, page_count)
+    };
 
     Ok(Extracted {
         blocks,
@@ -151,19 +311,28 @@ fn is_page_number(text: &str) -> bool {
         )
 }
 
-/// Quita encabezados y pies: líneas al principio o al final de la página que se
-/// repiten en la mitad de las páginas o más, y los números de página.
+/// Quita encabezados y pies: de las dos líneas más arriba y las dos más abajo de
+/// cada página, las que se repiten a la misma altura en la mitad de las páginas o
+/// más, y los números de página.
 fn remove_running_lines(pages: Vec<Vec<Line>>) -> Vec<Vec<Line>> {
     const EDGE: usize = 2;
-    let edge = |len: usize, i: usize| i < EDGE || i + EDGE >= len;
-    let mut count: HashMap<String, usize> = HashMap::new();
-    for lines in &pages {
-        let keys: HashSet<String> = lines
+    // Índices de las líneas del borde según su altura en la página, no según el
+    // orden en que vienen en el PDF.
+    let edges = |lines: &[Line]| -> HashSet<usize> {
+        let mut order: Vec<usize> = (0..lines.len()).collect();
+        order.sort_by(|a, b| lines[*a].y.total_cmp(&lines[*b].y));
+        let n = order.len();
+        order
             .iter()
             .enumerate()
-            .filter(|(i, _)| edge(lines.len(), *i))
-            .map(|(_, l)| running_key(&l.text))
-            .collect();
+            .filter(|(rank, _)| *rank < EDGE || rank + EDGE >= n)
+            .map(|(_, i)| *i)
+            .collect()
+    };
+    let key = |l: &Line| format!("{}@{}", running_key(&l.text), (l.y / 8.0).round() as i32);
+    let mut count: HashMap<String, usize> = HashMap::new();
+    for lines in &pages {
+        let keys: HashSet<String> = edges(lines).into_iter().map(|i| key(&lines[i])).collect();
         for k in keys {
             *count.entry(k).or_default() += 1;
         }
@@ -177,13 +346,12 @@ fn remove_running_lines(pages: Vec<Vec<Line>>) -> Vec<Vec<Line>> {
     pages
         .into_iter()
         .map(|lines| {
-            let len = lines.len();
+            let edge = edges(&lines);
             lines
                 .into_iter()
                 .enumerate()
                 .filter(|(i, l)| {
-                    !(edge(len, *i)
-                        && (repeated.contains(&running_key(&l.text)) || is_page_number(&l.text)))
+                    !(edge.contains(i) && (repeated.contains(&key(l)) || is_page_number(&l.text)))
                 })
                 .map(|(_, l)| l)
                 .collect()
@@ -333,40 +501,44 @@ fn first_word(text: &str) -> &str {
 fn join_lines(lines: &[&Line], words: &Vocabulary) -> String {
     let mut out = String::new();
     for line in lines {
-        let text = line.text.as_str();
-        if out.is_empty() {
-            out.push_str(text);
-            continue;
-        }
-        let soft = out.ends_with('\u{ad}');
-        let hard = out.ends_with('-') || out.ends_with('‐');
-        let next_lower = text.chars().next().is_some_and(char::is_lowercase);
-        let before_hyphen = out
-            .trim_end_matches(['-', '‐', '\u{ad}'])
-            .chars()
-            .last()
-            .is_some_and(char::is_alphabetic);
-        if (soft || hard) && before_hyphen {
-            if soft {
-                out.pop();
-                out.push_str(text);
-            } else if next_lower {
-                let head = last_word(out.trim_end_matches(['-', '‐']));
-                let tail = first_word(text);
-                if !words.keep_hyphen(head, tail) {
-                    out.pop();
-                }
-                out.push_str(text);
-            } else {
-                // «anti-\nOTAN»: el guion se queda, sin espacio.
-                out.push_str(text);
-            }
-        } else {
-            out.push(' ');
-            out.push_str(text);
-        }
+        append_line(&mut out, &line.text, words);
     }
     out.replace('\u{ad}', "")
+}
+
+/// Pega una línea al final del texto, uniendo la palabra si quedó partida con guion.
+fn append_line(out: &mut String, text: &str, words: &Vocabulary) {
+    if out.is_empty() {
+        out.push_str(text);
+        return;
+    }
+    let soft = out.ends_with('\u{ad}');
+    let hard = out.ends_with('-') || out.ends_with('‐');
+    let next_lower = text.chars().next().is_some_and(char::is_lowercase);
+    let before_hyphen = out
+        .trim_end_matches(['-', '‐', '\u{ad}'])
+        .chars()
+        .last()
+        .is_some_and(char::is_alphabetic);
+    if (soft || hard) && before_hyphen {
+        if soft {
+            out.pop();
+            out.push_str(text);
+        } else if next_lower {
+            let head = last_word(out.trim_end_matches(['-', '‐']));
+            let tail = first_word(text);
+            if !words.keep_hyphen(head, tail) {
+                out.pop();
+            }
+            out.push_str(text);
+        } else {
+            // «anti-\nOTAN»: el guion se queda, sin espacio.
+            out.push_str(text);
+        }
+    } else {
+        out.push(' ');
+        out.push_str(text);
+    }
 }
 
 #[cfg(test)]
@@ -560,5 +732,166 @@ mod tests {
         assert!(is_page_number("Página 3 de 80"));
         assert!(!is_page_number("Capítulo 3"));
         assert!(!is_page_number("En 1984 la gente"));
+    }
+
+    fn sized(text: &str, y: f32, w: f32, h: f32) -> Line {
+        Line {
+            text: text.into(),
+            x: 72.0,
+            y,
+            w,
+            h,
+        }
+    }
+
+    #[test]
+    fn detecta_titulos_por_tamano_sin_indice() {
+        let page = Page {
+            lines: vec![
+                sized("Capítulo uno", 80.0, 200.0, 20.0),
+                sized("Las redes locales", 120.0, 150.0, 15.0),
+                sized(
+                    "Una red local conecta equipos cercanos y comparte",
+                    150.0,
+                    400.0,
+                    11.0,
+                ),
+                sized(
+                    "recursos entre ellos en una misma oficina.",
+                    164.0,
+                    300.0,
+                    11.0,
+                ),
+                sized(
+                    "Los conmutadores reenvían tramas según la dirección",
+                    190.0,
+                    400.0,
+                    11.0,
+                ),
+                sized(
+                    "de destino que aprenden de cada puerto.",
+                    204.0,
+                    280.0,
+                    11.0,
+                ),
+            ],
+        };
+        let ex = build(vec![page], vec![]).unwrap();
+        let kinds: Vec<_> = ex.blocks.iter().map(|b| (b.kind, b.level)).collect();
+        assert_eq!(kinds[0], (BlockKind::Heading, Some(1)));
+        assert_eq!(kinds[1], (BlockKind::Heading, Some(2)));
+        assert_eq!(kinds[2].0, BlockKind::Paragraph);
+        assert_eq!(ex.sections.len(), 2);
+        assert_eq!(ex.sections[1].title, "Las redes locales");
+        assert_eq!(ex.sections[1].block, 1);
+    }
+
+    #[test]
+    fn el_indice_marca_su_titulo_en_la_pagina() {
+        let pages = vec![
+            Page {
+                lines: vec![sized(
+                    "Texto del final de algo anterior.",
+                    80.0,
+                    200.0,
+                    11.0,
+                )],
+            },
+            Page {
+                lines: vec![
+                    sized(
+                        "Un párrafo que viene de antes y cierra aquí.",
+                        80.0,
+                        300.0,
+                        11.0,
+                    ),
+                    sized("2.1 Enrutamiento", 120.0, 120.0, 14.0),
+                    sized(
+                        "El enrutador decide el siguiente salto.",
+                        150.0,
+                        280.0,
+                        11.0,
+                    ),
+                ],
+            },
+        ];
+        let outline = vec![OutlineItem {
+            title: "2.1  Enrutamiento".into(),
+            level: 2,
+            page: 2,
+        }];
+        let ex = build(pages, outline).unwrap();
+        let s = &ex.sections[0];
+        assert_eq!(ex.blocks[s.block].text, "2.1 Enrutamiento");
+        assert_eq!(ex.blocks[s.block].kind, BlockKind::Heading);
+        assert_eq!(ex.blocks[s.block].level, Some(2));
+    }
+
+    #[test]
+    fn une_el_parrafo_que_sigue_en_la_pagina_siguiente() {
+        let pages = vec![
+            Page {
+                lines: vec![
+                    sized(
+                        "La memoria caché guarda los datos que se usan",
+                        80.0,
+                        400.0,
+                        11.0,
+                    ),
+                    sized(
+                        "con más frecuencia para que el procesador no",
+                        94.0,
+                        400.0,
+                        11.0,
+                    ),
+                ],
+            },
+            Page {
+                lines: vec![
+                    sized("espere a la memoria principal.", 80.0, 250.0, 11.0),
+                    sized("Otro tema empieza aquí y sigue con", 120.0, 400.0, 11.0),
+                    sized("una segunda línea que lo termina.", 134.0, 300.0, 11.0),
+                ],
+            },
+        ];
+        let ex = build(pages, vec![]).unwrap();
+        assert_eq!(ex.blocks.len(), 2);
+        assert!(ex.blocks[0]
+            .text
+            .ends_with("no espere a la memoria principal."));
+        assert_eq!(ex.blocks[0].page, Some(1));
+    }
+
+    #[test]
+    fn los_pies_se_buscan_por_altura_y_no_por_orden() {
+        // El PDF trae primero el encabezado y el número de página, y luego el cuerpo.
+        let words = ["árbol", "bosque", "camino", "desierto"];
+        let pages: Vec<Page> = (1..=4)
+            .map(|n| Page {
+                lines: vec![
+                    sized("Apuntes de redes", 40.0, 120.0, 8.0),
+                    sized(&n.to_string(), 800.0, 6.0, 8.0),
+                    sized(
+                        &format!("Cuerpo propio sobre el {}.", words[n - 1]),
+                        100.0,
+                        300.0,
+                        11.0,
+                    ),
+                    sized(
+                        &format!("Última línea sobre el {}.", words[n - 1]),
+                        700.0,
+                        300.0,
+                        11.0,
+                    ),
+                ],
+            })
+            .collect();
+        let ex = build(pages, vec![]).unwrap();
+        let text: Vec<&str> = ex.blocks.iter().map(|b| b.text.as_str()).collect();
+        assert!(!text.iter().any(|t| t.contains("Apuntes de redes")));
+        assert!(text
+            .iter()
+            .any(|t| t.contains("Última línea sobre el desierto")));
+        assert!(!text.contains(&"2"));
     }
 }

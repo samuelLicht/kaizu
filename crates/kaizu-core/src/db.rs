@@ -7,7 +7,10 @@ pub use rusqlite::Connection;
 use crate::{Error, Result};
 
 /// Cada migración se aplica una sola vez y en orden.
-const MIGRATIONS: &[(i64, &str)] = &[(1, include_str!("migrations/0001_inicial.sql"))];
+const MIGRATIONS: &[(i64, &str)] = &[
+    (1, include_str!("migrations/0001_inicial.sql")),
+    (2, include_str!("migrations/0002_biblioteca.sql")),
+];
 
 /// Versión más alta que conoce esta compilación.
 pub fn latest_version() -> i64 {

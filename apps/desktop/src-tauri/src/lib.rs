@@ -1,3 +1,4 @@
+mod library;
 mod update;
 
 use std::sync::Mutex;
@@ -94,6 +95,7 @@ pub fn run() {
                 hardware,
                 update: update::UpdateRuntime::default(),
             });
+            library::clean_staging(app.handle());
             show_main_window(app.handle());
             Ok(())
         })
@@ -103,6 +105,17 @@ pub fn run() {
             update::update_start,
             update::update_status,
             update::update_set_folder,
+            library::import_prepare,
+            library::import_staged_bytes,
+            library::import_finish_pdf,
+            library::import_cancel,
+            library::library_list,
+            library::library_delete,
+            library::library_rename,
+            library::document_bytes,
+            library::document_blocks,
+            library::document_sections,
+            library::search_documents,
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Kaizu");

@@ -1,0 +1,306 @@
+{
+  "bases-de-datos": {
+    "pages": [
+      {
+        "expected": [
+          "Capítulo 1. Modelo relacional",
+          "Una base de datos relacional guarda la información en tablas. Cada tabla tiene filas, que son los registros, y columnas, que son los atributos. La idea viene de la teoría de conjuntos: una relación es un conjunto de tuplas que comparten el mismo esquema.",
+          "La clave primaria identifica cada fila sin ambigüedad. Puede ser un solo atributo, como el número de documento, o varios a la vez, como el código de la asignatura junto con el semestre. Ningún valor de la clave primaria puede quedar vacío.",
+          "1.1 Claves foráneas",
+          "Una clave foránea es una columna que apunta a la clave primaria de otra tabla. Así se garantiza la integridad referencial: no se puede inscribir a un estudiante en un programa que no existe."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "1.2 Tipos de relaciones",
+          "Entre dos tablas hay tres tipos de relaciones: uno a uno, uno a muchos y muchos a muchos. La última se resuelve con una tabla intermedia que guarda las dos claves foráneas.",
+          "Uno a uno: cada persona tiene un único pasaporte vigente.",
+          "Uno a muchos: un programa académico tiene muchos estudiantes.",
+          "Muchos a muchos: un estudiante cursa varias asignaturas y cada asignatura tiene varios estudiantes.",
+          "¿Cuándo conviene una relación uno a uno? Casi siempre que una parte de los datos se consulta poco o tiene permisos distintos."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "Capítulo 2. Lenguaje SQL",
+          "SQL es el lenguaje estándar para definir y consultar bases de datos relacionales. Se divide en dos grandes partes: el lenguaje de definición de datos, que crea tablas e índices, y el lenguaje de manipulación, que inserta, actualiza, borra y consulta.",
+          "La consulta más común empieza con SELECT, sigue con FROM y suele llevar WHERE para filtrar. Con JOIN se combinan filas de varias tablas que comparten un valor.",
+          "Cláusula",
+          "Para qué sirve",
+          "SELECT",
+          "Elige las columnas",
+          "WHERE",
+          "Filtra las filas",
+          "GROUP BY",
+          "Agrupa para contar o sumar",
+          "ORDER BY",
+          "Ordena el resultado"
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "2.1 Agregaciones",
+          "Las funciones de agregación resumen muchas filas en un solo valor. COUNT cuenta, SUM suma, AVG promedia, MIN y MAX buscan los extremos. Si la consulta tiene GROUP BY, el resumen se calcula por cada grupo.",
+          "HAVING filtra grupos después de agregarlos, mientras que WHERE filtra filas antes. Confundirlas es uno de los errores más frecuentes en los exámenes."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "Capítulo 3. Normalización",
+          "Normalizar es organizar las tablas para reducir la redundancia y evitar anomalías al insertar, actualizar o borrar. Cada forma normal añade una condición a la anterior.",
+          "3.1 Primera forma normal",
+          "La primera forma normal exige valores atómicos: una celda no puede guardar una lista de teléfonos ni un grupo repetido de columnas como telefono1, telefono2 y telefono3."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "3.2 Segunda forma normal",
+          "La segunda forma normal pide que todo atributo que no sea clave dependa de la clave completa. Solo importa cuando la clave es compuesta: si la nota depende del estudiante y de la asignatura, pero el nombre de la asignatura depende solo de su código, ese nombre debe ir a otra tabla."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "3.3 Tercera forma normal",
+          "La tercera forma normal elimina las dependencias transitivas. Si la tabla de estudiantes guarda el código del programa y también el nombre del programa, el nombre depende del código y no del estudiante: hay que moverlo a la tabla de programas.",
+          "En la práctica, muchos diseños se detienen aquí y luego desnormalizan de forma controlada para ganar velocidad en consultas de lectura frecuentes."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "Capítulo 4. Índices",
+          "Un índice es una estructura auxiliar, casi siempre un árbol B, que permite encontrar filas sin recorrer la tabla completa. Acelera las búsquedas y los ordenamientos, pero hace más lentas las escrituras y ocupa espacio.",
+          "Conviene indexar las columnas que aparecen en WHERE, en JOIN y en ORDER BY, y no indexar columnas con muy pocos valores distintos, como un campo de sí o no."
+        ],
+        "imageOnly": false
+      }
+    ],
+    "headings": [
+      [
+        1,
+        "Capítulo 1. Modelo relacional"
+      ],
+      [
+        2,
+        "1.1 Claves foráneas"
+      ],
+      [
+        2,
+        "1.2 Tipos de relaciones"
+      ],
+      [
+        1,
+        "Capítulo 2. Lenguaje SQL"
+      ],
+      [
+        2,
+        "2.1 Agregaciones"
+      ],
+      [
+        1,
+        "Capítulo 3. Normalización"
+      ],
+      [
+        2,
+        "3.1 Primera forma normal"
+      ],
+      [
+        2,
+        "3.2 Segunda forma normal"
+      ],
+      [
+        2,
+        "3.3 Tercera forma normal"
+      ],
+      [
+        1,
+        "Capítulo 4. Índices"
+      ]
+    ],
+    "header": "Bases de datos · Apuntes de prueba"
+  },
+  "redes": {
+    "pages": [
+      {
+        "expected": [
+          "Capítulo 1. El modelo OSI",
+          "El modelo OSI divide la comunicación entre equipos en siete capas. Cada capa ofrece servicios a la de arriba y usa los de la de abajo, de modo que se puede cambiar una tecnología sin rehacer todo lo demás.",
+          "La capa física se encarga de las señales: voltajes en un cable de cobre, pulsos de luz en una fibra o variaciones de una onda de radio. No sabe nada de direcciones ni de mensajes.",
+          "La capa de enlace agrupa los bits en tramas y usa direcciones MAC para entregar dentro de la misma red local. Detecta errores con un código de redundancia cíclica y descarta las tramas dañadas.",
+          "La capa de red, donde vive IP, decide por dónde viaja cada paquete entre redes distintas. Los enrutadores leen la dirección de destino y consultan su tabla para elegir la siguiente parada.",
+          "La capa de transporte entrega los datos a la aplicación correcta mediante puertos. TCP garantiza el orden y reenvía lo que se pierde; UDP no garantiza nada, pero es más rápido.",
+          "Las capas de sesión, presentación y aplicación suelen fundirse en la práctica. HTTP, DNS y el correo electrónico viven ahí, cerca de lo que ve la persona usuaria."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "Capítulo 2. TCP/IP",
+          "El modelo TCP/IP es el que se usa de verdad en Internet. Tiene cuatro capas: acceso a la red, Internet, transporte y aplicación. Nació de un proyecto militar y se volvió el estándar porque funcionaba y era abierto.",
+          "2.1 Direcciones IPv4",
+          "Una dirección IPv4 tiene 32 bits, escritos como cuatro números de 0 a 255 separados por puntos. La máscara indica qué parte es la red y qué parte es el equipo: en 192.168.1.0/24, los primeros 24 bits son la red.",
+          "Como solo hay unos cuatro mil millones de direcciones IPv4, casi todas las redes domésticas usan direcciones privadas y salen a Internet con una sola pública gracias a la traducción de direcciones, conocida como NAT.",
+          "2.2 IPv6",
+          "IPv6 usa 128 bits y se escribe en hexadecimal, en ocho grupos separados por dos puntos. Sobra espacio para dar una dirección pública a cada dispositivo del planeta, y también simplifica la cabecera de los paquetes."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "Capítulo 3. Enrutamiento",
+          "Enrutar es elegir el camino. Un enrutador tiene una tabla con destinos y la interfaz por la que debe enviar cada paquete; cuando hay varias coincidencias gana la más específica, es decir, la de máscara más larga.",
+          "Las rutas estáticas las escribe a mano quien administra la red. Son predecibles, pero no se adaptan solas si un enlace se cae.",
+          "Los protocolos dinámicos aprenden rutas hablando con los vecinos. RIP cuenta saltos y se usa poco hoy; OSPF calcula el camino más corto con el algoritmo de Dijkstra; BGP conecta a los grandes proveedores y decide por políticas, no solo por distancia.",
+          "Una ruta por defecto, escrita 0.0.0.0/0, recoge todo lo que no coincide con nada más específico. En una casa apunta al módem del proveedor."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "Capítulo 4. Seguridad en redes",
+          "Un cortafuegos filtra el tráfico según reglas: dirección de origen, de destino, puerto y protocolo. Los modernos también miran el estado de la conexión y bloquean respuestas que nadie pidió.",
+          "TLS cifra la comunicación entre el navegador y el servidor. El certificado, firmado por una autoridad en la que el sistema confía, demuestra que el servidor es quien dice ser.",
+          "Una VPN crea un túnel cifrado sobre una red insegura. Sirve para entrar a la red de la universidad desde la casa o para que el café de la esquina no lea lo que se envía.",
+          "El ataque de intermediario ocurre cuando alguien se pone entre dos equipos y lee o cambia lo que pasa. Las defensas son el cifrado de extremo a extremo y verificar los certificados."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "4.1 Buenas prácticas",
+          "Cambiar las contraseñas que trae el enrutador de fábrica, actualizar su programa interno y desactivar la administración remota si no se usa son tres pasos baratos que evitan la mayoría de los problemas en una red doméstica.",
+          "Separar a los invitados en una red aparte impide que un teléfono infectado vea las impresoras y los computadores de la casa.",
+          "Revisar de vez en cuando qué equipos están conectados ayuda a notar intrusos. La mayoría de enrutadores muestra la lista en su página de administración."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "4.2 Resumen del capítulo",
+          "La seguridad en redes se construye por capas, igual que la comunicación: filtros en la frontera, cifrado en el camino y cuidado en cada equipo. Ninguna medida sola basta.",
+          "Para el examen conviene recordar qué protege cada herramienta: el cortafuegos decide quién entra, TLS impide leer y alterar, y la VPN extiende una red privada sobre una pública."
+        ],
+        "imageOnly": false
+      }
+    ],
+    "headings": [
+      [
+        1,
+        "Capítulo 1. El modelo OSI"
+      ],
+      [
+        1,
+        "Capítulo 2. TCP/IP"
+      ],
+      [
+        2,
+        "2.1 Direcciones IPv4"
+      ],
+      [
+        2,
+        "2.2 IPv6"
+      ],
+      [
+        1,
+        "Capítulo 3. Enrutamiento"
+      ],
+      [
+        1,
+        "Capítulo 4. Seguridad en redes"
+      ],
+      [
+        2,
+        "4.1 Buenas prácticas"
+      ],
+      [
+        2,
+        "4.2 Resumen del capítulo"
+      ]
+    ],
+    "header": null
+  },
+  "calculo": {
+    "pages": [
+      {
+        "expected": [
+          "Capítulo 1. La integral definida",
+          "La integral definida ∫ₐᵇ f(x) dx mide el área con signo entre la curva y el eje x, desde x = a hasta x = b. Si la función es negativa en un tramo, ese tramo resta.",
+          "Se define como el límite de las sumas de Riemann: se parte el intervalo en n franjas de ancho Δx, se suma f(xᵢ)·Δx y se hace crecer n sin límite.",
+          "1.1 Teorema fundamental",
+          "Si F es una antiderivada de f, entonces ∫ₐᵇ f(x) dx = F(b) − F(a). Gracias a este teorema, calcular áreas se vuelve encontrar antiderivadas."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "1.2 Propiedades",
+          "La integral es lineal: la integral de una suma es la suma de las integrales y las constantes salen fuera. Además, ∫ₐᵃ f(x) dx = 0 y cambiar el orden de los límites cambia el signo.",
+          "Ejemplo: ∫₀² x² dx = [x³/3]₀² = 8/3 ≈ 2,667. El resultado es positivo porque x² no es negativa en el intervalo."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "Capítulo 2. Sustitución",
+          "La sustitución deshace la regla de la cadena. Si dentro de la integral aparece una función y también su derivada, se cambia de variable con u = g(x) y du = g′(x) dx.",
+          "Ejemplo: en ∫ 2x·cos(x²) dx, con u = x² queda ∫ cos(u) du = sen(u) + C = sen(x²) + C.",
+          "En una integral definida hay que cambiar también los límites: si x va de 0 a √π, entonces u va de 0 a π."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [],
+        "imageOnly": true
+      },
+      {
+        "expected": [
+          "Capítulo 3. Áreas y volúmenes",
+          "El área entre dos curvas es la integral de la de arriba menos la de abajo. Primero se buscan los puntos de corte, que son los límites de integración.",
+          "El volumen de un sólido de revolución alrededor del eje x se calcula con discos: V = π ∫ₐᵇ [f(x)]² dx. Si el sólido es hueco se usan arandelas y se resta el radio interior."
+        ],
+        "imageOnly": false
+      },
+      {
+        "expected": [
+          "3.1 Ejercicio resuelto",
+          "Volumen al girar y = √x entre x = 0 y x = 4 alrededor del eje x: V = π ∫₀⁴ x dx = π · 16/2 = 8π ≈ 25,13 unidades cúbicas.",
+          "¿Y si se gira alrededor del eje y? Conviene usar cascarones cilíndricos: V = 2π ∫ x·f(x) dx en el intervalo correspondiente."
+        ],
+        "imageOnly": false
+      }
+    ],
+    "headings": [
+      [
+        1,
+        "Capítulo 1. La integral definida"
+      ],
+      [
+        2,
+        "1.1 Teorema fundamental"
+      ],
+      [
+        2,
+        "1.2 Propiedades"
+      ],
+      [
+        1,
+        "Capítulo 2. Sustitución"
+      ],
+      [
+        1,
+        "Capítulo 3. Áreas y volúmenes"
+      ],
+      [
+        2,
+        "3.1 Ejercicio resuelto"
+      ]
+    ],
+    "header": null
+  }
+}

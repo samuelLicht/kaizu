@@ -1,0 +1,4 @@
+Prueba 3, DOCX: 3 de 3 documentos correctos
+✓ bases-de-datos.docx en 2.0 ms: 10 de 10 títulos con su nivel, todos los trozos de texto en orden, 3 viñetas, 10 celdas
+✓ calculo.docx en 1.3 ms: 6 de 6 títulos con su nivel, todos los trozos de texto en orden, 0 viñetas, 0 celdas
+✓ redes.docx en 1.3 ms: 8 de 8 títulos con su nivel, todos los trozos de texto en orden, 0 viñetas, 0 celdas

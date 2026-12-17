@@ -1,0 +1,28 @@
+Prueba 3, PDF.js: 20 de 20 páginas correctas
+
+bases-de-datos.pdf: 8 páginas en 139 ms
+  Encabezados y pies quitados: Bases de datos · Apuntes de prueba | Página #
+  ✓ pág. 1
+  ✓ pág. 2
+  ✓ pág. 3
+  ✓ pág. 4
+  ✓ pág. 5
+  ✓ pág. 6
+  ✓ pág. 7
+  ✓ pág. 8
+
+redes.pdf: 6 páginas en 26 ms
+  ✓ pág. 1
+  ✓ pág. 2
+  ✓ pág. 3
+  ✓ pág. 4
+  ✓ pág. 5
+  ✓ pág. 6
+
+calculo.pdf: 6 páginas en 16 ms
+  ✓ pág. 1
+  ✓ pág. 2
+  ✓ pág. 3
+  ✓ pág. 4: escaneada, sin texto (se marca para que la persona lo sepa)
+  ✓ pág. 5
+  ✓ pág. 6

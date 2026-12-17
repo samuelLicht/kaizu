@@ -12,3 +12,18 @@ Se hacen antes de construir, en una carpeta aparte, y se descartan después. Cad
 | 6 | Instalador y descarga | instalador Tauri sin firma, descarga del modelo con hash y reanudación | instala, descarga y verifica sin cuenta ni pago |
 
 Los equipos sin GPU se simulan en modo solo CPU en el equipo de referencia; si alguien puede probar en una laptop de 8 GB, mejor.
+
+## Resultados
+
+Las pruebas 3 a 6 se corrieron primero en el contenedor de desarrollo (Linux, 4 núcleos, sin tarjeta de video), con Qwen3.5-2B solo en CPU. Son un piso: en el equipo de referencia se repiten con 9B y 4B usando `poc/4-5-ia/probar-ia.ps1`. Las pruebas 1 y 2 se miden solo en el equipo de referencia.
+
+| # | Resultado en el contenedor | Falta |
+|---|---|---|
+| 1 | Script listo (`poc/1-motor`) | correrlo en el equipo de referencia |
+| 2 | Funciona de punta a punta: 3D, reposo y 2D. Calcular las posiciones de 2.000 estrellas tomó 6 a 7 s y congela la ventana mientras tanto | cuadros por segundo y GPU en reposo en el equipo de referencia |
+| 3 | PDF.js: 20 de 20 páginas correctas en tres libros de muestra (una columna con encabezado y pie, dos columnas, símbolos matemáticos y una página escaneada). DOCX: 3 de 3, con 24 de 24 títulos en su nivel, viñetas y tablas | revisar 20 páginas de un libro real tuyo |
+| 4 | La búsqueda trajo la página correcta en 30 de 30. El modelo respondió con el dato y la cita correcta en 28 de 30 y dijo "No lo encuentro" en 9 de 10. Ninguna cita a un fragmento inexistente. 3,2 s por respuesta | repetir con 9B y 4B; fijar el umbral |
+| 5 | Con gramática JSON: 11 de 11 salidas válidas, 4,4 conceptos por capítulo, 21 s por capítulo. Sin gramática: 9 de 11 (cambió el nombre de un campo) | tiempos con 9B, 4B y 2B en CPU |
+| 6 | Hugging Face entrega los modelos sin cuenta, con reanudación (HTTP 206) y con el SHA-256 publicado en la cabecera X-Linked-ETag, igual al que fija Kaizu. El instalador sin firma de CI pesa 2,6 MB y ya se instaló en el equipo de referencia | — |
+
+Fallos que vale la pena recordar: con 2B, una pregunta sin respuesta (forma normal de Boyce-Codd) recibió una respuesta inventada a partir de las formas normales vecinas, y una respuesta citó el fragmento equivocado. Las fórmulas salen en LaTeX (`$8\pi$`).

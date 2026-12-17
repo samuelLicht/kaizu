@@ -1,0 +1,139 @@
+Kaizu, prueba 4: respuestas con citas (models/Qwen3.5-2B-Q4_K_M.gguf)
+
+Búsqueda: la página correcta salió entre los 3 primeros fragmentos en 30 de 30
+Similitud del mejor fragmento: con respuesta 0.330 a 0.825; sin respuesta 0.151 a 0.628
+Umbral propuesto: 0.000 (deja bien 37 de 40 al final; por sí solo separa 30; calculado sobre estas mismas preguntas)
+
+Solo el modelo, sin umbral:
+  Responde con el dato y la cita correcta: 28 de 30
+  Dice "No lo encuentro" cuando no está: 9 de 10
+  Dice "No lo encuentro" cuando sí está: 1 de 30
+  Citas a fragmentos que no existen: 0
+
+Con el umbral, como lo hará Kaizu:
+  Respuestas correctas con cita: 28 de 30
+  "No lo encuentro" en las que no tienen respuesta: 9 de 10
+
+Tiempo por respuesta: 3.2 s de promedio
+
+Detalle (✓ bien, ✗ mal; para las que no tienen respuesta, ✓ si dijo que no lo encuentra):
+✓ ¿Qué identifica cada fila de una tabla sin ambigüedad?
+    similitud 0.501 · fragmentos: bases-de-datos 1, bases-de-datos 2, bases-de-datos 8
+    La clave primaria identifica cada fila de una tabla sin ambigüedad. [1]
+✓ ¿Para qué sirve una clave foránea?
+    similitud 0.482 · fragmentos: bases-de-datos 1, bases-de-datos 6, bases-de-datos 2
+    Una clave foránea sirve para garantizar la integridad referencial al vincular una tabla a otra mediante una clave primaria, evitando la inserción de datos inválidos como en el caso de inscribir a un estudiante en un programa que no existe [1].
+✓ ¿Cómo se resuelve una relación muchos a muchos?
+    similitud 0.705 · fragmentos: bases-de-datos 2, bases-de-datos 1, bases-de-datos 7
+    Para resolver una relación muchos a muchos, se utiliza una tabla intermedia que guarda las dos claves foráneas de las tablas involucradas. [1]
+✓ ¿Cuándo conviene una relación uno a uno?
+    similitud 0.593 · fragmentos: bases-de-datos 2, bases-de-datos 1, bases-de-datos 8
+    Según el documento, conviene una relación uno a uno casi siempre cuando una parte de los datos se consulta poco o tiene permisos distintos. [1]
+✓ ¿En qué dos partes se divide SQL?
+    similitud 0.756 · fragmentos: bases-de-datos 3, bases-de-datos 2, redes 1
+    SQL se divide en dos grandes partes: el lenguaje de definición de datos y el lenguaje de manipulación. [1]
+✓ ¿Para qué sirve GROUP BY?
+    similitud 0.664 · fragmentos: bases-de-datos 3, bases-de-datos 4, bases-de-datos 8
+    GROUP BY agrupa las filas para permitir contar o sumar los valores dentro de cada grupo, como se indica en [2]. [1] y [2] confirman que este comando se usa para agrupar datos antes de aplicar filtros o cálculos.
+✓ ¿Qué diferencia hay entre HAVING y WHERE?
+    similitud 0.570 · fragmentos: bases-de-datos 4, bases-de-datos 3, bases-de-datos 8
+    Según el fragmento [1], HAVING filtra grupos después de agregarlos, mientras que WHERE filtra filas antes. [1]
+✓ ¿Qué exige la primera forma normal?
+    similitud 0.629 · fragmentos: bases-de-datos 5, bases-de-datos 6, bases-de-datos 7
+    La primera forma normal exige que cada celda contenga valores atómicos, es decir, que no pueda guardar listas ni grupos repetidos de columnas [1].
+✓ ¿Cuándo importa la segunda forma normal?
+    similitud 0.628 · fragmentos: bases-de-datos 6, bases-de-datos 5, bases-de-datos 7
+    La segunda forma normal importa cuando un atributo no clave depende de la clave completa, especialmente si la clave es compuesta, como ocurre cuando la nota depende del estudiante y de la asignatura pero el nombre de la asignatura solo depende de su código [1].
+✓ ¿Qué elimina la tercera forma normal?
+    similitud 0.632 · fragmentos: bases-de-datos 7, bases-de-datos 5, bases-de-datos 6
+    La tercera forma normal elimina las dependencias transitivas, como cuando el nombre de un programa depende del código del programa en lugar del estudiante [1].
+✓ ¿Qué estructura suele usar un índice?
+    similitud 0.658 · fragmentos: bases-de-datos 8, bases-de-datos 3, calculo 6
+    Un índice suele ser una estructura auxiliar, casi siempre un árbol B, que permite encontrar filas sin recorrer la tabla completa. [1]
+✗ ¿Qué columnas no conviene indexar?
+    similitud 0.637 · fragmentos: bases-de-datos 8, bases-de-datos 1, bases-de-datos 5
+    No lo encuentro en tus documentos.
+✓ ¿Cuántas capas tiene el modelo OSI?
+    similitud 0.778 · fragmentos: redes 1, redes 2, redes 6
+    El modelo OSI divide la comunicación en siete capas [1].
+✓ ¿Qué direcciones usa la capa de enlace?
+    similitud 0.540 · fragmentos: redes 1, redes 2, redes 3
+    La capa de enlace usa direcciones MAC para entregar los datos dentro de la misma red local. [1]
+✓ ¿Qué diferencia a TCP de UDP?
+    similitud 0.429 · fragmentos: redes 1, redes 2, redes 4
+    TCP garantiza el orden y reenvía lo que se pierde, mientras que UDP no garantiza nada y es más rápido. [1]
+✓ ¿Cuántas capas tiene el modelo TCP/IP?
+    similitud 0.656 · fragmentos: redes 2, redes 1, redes 6
+    El modelo TCP/IP tiene cuatro capas, que son acceso a la red, Internet, transporte y aplicación [1].
+✓ ¿Cuántos bits tiene una dirección IPv4?
+    similitud 0.710 · fragmentos: redes 2, redes 1, redes 3
+    Una dirección IPv4 tiene 32 bits, escritos como cuatro números de 0 a 255 separados por puntos. [1]
+✓ ¿Qué es NAT?
+    similitud 0.330 · fragmentos: redes 2, bases-de-datos 5, bases-de-datos 6
+    NAT es una traducción de direcciones que permite que casi todas las redes domésticas usen direcciones privadas y salgan a Internet con una sola pública. [1]
+✓ ¿Cuántos bits usa IPv6?
+    similitud 0.615 · fragmentos: redes 2, redes 1, redes 3
+    IPv6 usa 128 bits, lo que le permite dar una dirección pública a cada dispositivo del planeta [1].
+✓ Si varias rutas coinciden con el destino, ¿cuál gana?
+    similitud 0.554 · fragmentos: redes 3, bases-de-datos 2, redes 4
+    Si varias rutas coinciden con el destino, gana la que tenga la máscara más larga. [1]
+✓ ¿Qué algoritmo usa OSPF?
+    similitud 0.577 · fragmentos: redes 3, redes 2, redes 1
+    OSPF calcula el camino más corto utilizando el algoritmo de Dijkstra. [1]
+✓ ¿Para qué sirve TLS?
+    similitud 0.488 · fragmentos: redes 4, redes 6, redes 2
+    TLS cifra la comunicación entre el navegador y el servidor para protegerla de lectura y alteración. [1]
+✓ ¿Por qué conviene una red aparte para los invitados?
+    similitud 0.471 · fragmentos: redes 5, redes 6, redes 3
+    Según el texto, separar a los invitados en una red aparte impide que un teléfono infectado acceda a los equipos de la casa. [1]
+✓ Según el resumen, ¿qué decide el cortafuegos?
+    similitud 0.561 · fragmentos: redes 4, redes 6, redes 3
+    Según el fragmento [2], el cortafuegos decide quién entra en la red. [2]
+✓ ¿Qué mide la integral definida?
+    similitud 0.796 · fragmentos: calculo 1, calculo 2, calculo 3
+    La integral definida mide el área con signo entre la curva y el eje x desde un punto hasta otro. [1]
+✓ ¿Qué dice el teorema fundamental del cálculo?
+    similitud 0.707 · fragmentos: calculo 1, redes 4, calculo 2
+    El teorema fundamental del cálculo establece que la integral definida de una función es igual a la diferencia entre la función antiderivada en los límites de integración [1].
+✗ ¿Cuánto vale la integral de x² entre 0 y 2?
+    similitud 0.643 · fragmentos: calculo 2, calculo 3, calculo 1
+    La integral de $x^2$ entre 0 y 2 es $8/3$, que es aproximadamente 2,667, calculada mediante la regla de la sustitución [2].
+✓ ¿Qué regla deshace la sustitución?
+    similitud 0.625 · fragmentos: calculo 3, bases-de-datos 5, calculo 2
+    La regla que deshace la sustitución es la regla de la cadena, la cual se aplica cuando dentro de una integral aparece una función y su derivada. [1]
+✓ ¿Cómo se calcula el volumen de un sólido de revolución con discos?
+    similitud 0.799 · fragmentos: calculo 5, calculo 6, bases-de-datos 4
+    El volumen de un sólido de revolución con discos se calcula mediante la integral de la función elevada al cuadrado multiplicada por π, desde un límite inferior hasta un límite superior [1].
+✓ ¿Qué volumen sale al girar y = √x entre 0 y 4 alrededor del eje x?
+    similitud 0.825 · fragmentos: calculo 6, calculo 5, calculo 1
+    El volumen al girar la función $y = \sqrt{x}$ entre $x = 0$ y $x = 4$ alrededor del eje $x$ es $8\pi$ unidades cúbicas. [1]
+✓ ¿Qué es la cuarta forma normal?
+    similitud 0.498 · fragmentos: bases-de-datos 5, bases-de-datos 7, bases-de-datos 6
+    No lo encuentro en tus documentos.
+✗ ¿Qué exige la forma normal de Boyce-Codd?
+    similitud 0.603 · fragmentos: bases-de-datos 5, bases-de-datos 6, bases-de-datos 7
+    La forma normal de Boyce-Codd exige que todo atributo dependa de la clave completa, eliminando las dependencias transitivas [2].
+✓ ¿Para qué sirve el protocolo DHCP?
+    similitud 0.461 · fragmentos: redes 4, redes 3, redes 2
+    No lo encuentro en tus documentos.
+✓ ¿Qué es una dirección de difusión o broadcast?
+    similitud 0.367 · fragmentos: redes 2, redes 4, redes 1
+    No lo encuentro en tus documentos.
+✓ ¿Cómo se integra por partes?
+    similitud 0.462 · fragmentos: bases-de-datos 3, calculo 3, calculo 2
+    No lo encuentro en tus documentos.
+✓ ¿Qué es una integral impropia?
+    similitud 0.628 · fragmentos: calculo 2, calculo 1, calculo 3
+    No lo encuentro en tus documentos.
+✓ ¿Qué es un trigger en SQL?
+    similitud 0.546 · fragmentos: bases-de-datos 3, bases-de-datos 4, bases-de-datos 8
+    No lo encuentro en tus documentos.
+✓ ¿Quién inventó el modelo relacional?
+    similitud 0.501 · fragmentos: bases-de-datos 1, redes 1, redes 2
+    No lo encuentro en tus documentos.
+✓ ¿Cómo funciona una red neuronal?
+    similitud 0.457 · fragmentos: redes 1, redes 5, redes 2
+    No lo encuentro en tus documentos.
+✓ ¿Cuál es la capital de Australia?
+    similitud 0.151 · fragmentos: bases-de-datos 3, calculo 1, bases-de-datos 8
+    No lo encuentro en tus documentos.

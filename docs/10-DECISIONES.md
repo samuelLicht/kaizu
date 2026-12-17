@@ -21,3 +21,8 @@
 | 017 | Todo en tonos oscuros, también la lectura | estudiar de noche sin cansar la vista | tomada |
 | 018 | El universo es la pantalla principal; cada planeta abre sus guías de estudio | el mapa es lo primero que se ve | tomada |
 | 019 | Botón Actualizar desde la carpeta del proyecto (git pull, compilar, instalar) | mismo flujo que NOVA, sin servicios externos | tomada |
+| 020 | PDF: texto por página con PDF.js, sin las líneas que se repiten en la mitad de las páginas (encabezados y pies); una página sin texto se marca como escaneada. DOCX: títulos por nivel de esquema, nombre del estilo o estilo base, con tope de 64 MB por parte | prueba 3: 20 de 20 páginas y 3 de 3 documentos | tomada |
+| 021 | El umbral de similitud solo descarta preguntas fuera de tema; "No lo encuentro" lo decide el modelo | prueba 4: las similitudes de las preguntas con y sin respuesta se cruzan (0,33 a 0,83 contra 0,15 a 0,63) | tomada; el valor se fija con 9B |
+| 022 | La propuesta de conceptos siempre usa la gramática JSON del motor | prueba 5: 100 % válidas con gramática, 82 % sin ella | tomada |
+| 023 | Las fórmulas de las respuestas se dibujan con KaTeX (MIT) | el modelo escribe en LaTeX | propuesta |
+| 024 | Las posiciones del universo se calculan fuera de la interfaz (Web Worker) y se guardan | prueba 2: 6 a 7 s en un equipo lento, con la ventana congelada | tomada |

@@ -1,0 +1,126 @@
+Kaizu, prueba 5: propuesta de conceptos (models/Qwen3.5-2B-Q4_K_M.gguf), tope de 6 por capítulo
+
+Con la gramática del motor (esquema JSON):
+  Salidas válidas: 11 de 11 (100 %)
+  Conceptos por capítulo: 4.4 de promedio; con el nombre tomado del texto: 47 de 48
+  Tiempo por capítulo: 21.3 s de promedio, 30.1 s el más lento
+
+Solo con instrucciones, sin gramática:
+  Salidas válidas: 9 de 11 (82 %)
+  Conceptos por capítulo: 4.6 de promedio; con el nombre tomado del texto: 40 de 41
+  Tiempo por capítulo: 22.8 s de promedio, 31.3 s el más lento
+
+Detalle:
+✓ [esquema] Bases de datos · Capítulo 1. Modelo relacional · 30.1 s
+    - Modelo relacional (pág. 1): Una base de datos relacional organiza la información en tablas, donde cada tabla consta de filas (registros) y columnas (atributos), basándose en la teoría de conjuntos.
+    - Clave primaria (pág. 1): Identifica de manera única cada fila en una tabla, siendo un atributo o combinación de atributos que no puede estar vacío.
+    - Clave foránea (pág. 1): Es una columna que se refiere a la clave primaria de otra tabla, asegurando la integridad referencial al evitar referencias a datos inexistentes.
+    - Relación uno a uno (pág. 2): Ocurre cuando cada registro de una tabla tiene un único registro correspondiente en otra tabla, útil cuando la consulta es poco frecuente o los datos tienen permisos distintos.
+    - Relación uno a muchos (pág. 2): Se da cuando un registro de una tabla está asociado a múltiples registros de otra tabla, como un programa académico con sus múltiples estudiantes.
+    - Tabla intermedia (pág. 2): Es una estructura que resuelve relaciones de muchos a muchos al almacenar las dos claves foráneas necesarias para vincular correctamente las tablas.
+✓ [esquema] Bases de datos · Capítulo 2. Lenguaje SQL · 23.3 s
+    - Lenguaje SQL (pág. 3): Lenguaje estándar para definir y consultar bases de datos relacionales, dividido en definición de datos y manipulación.
+    - SELECT (pág. 3): Cláusula que selecciona las columnas a mostrar en el resultado de la consulta.
+    - WHERE (pág. 3): Cláusula que filtra las filas basándose en las condiciones especificadas.
+    - GROUP BY (pág. 3): Cláusula que agrupa las filas para realizar operaciones de agregación como contar o sumar.
+    - HAVING (pág. 4): Cláusula que filtra los grupos resultantes de las agregaciones, aplicándose después de GROUP BY.
+    - Agregaciones (pág. 4): Funciones que resumen múltiples filas en un solo valor, incluyendo COUNT, SUM, AVG, MIN y MAX.
+✓ [esquema] Bases de datos · Capítulo 3. Normalización · 15.4 s
+    - Primera forma normal (pág. 5): Requiere que cada celda de una tabla contenga valores atómicos, es decir, que no guarden listas de datos ni dependan de múltiples columnas simultáneamente.
+    - Segunda forma normal (pág. 6): Exige que todos los atributos dependan de la clave completa de la tabla, eliminando dependencias parciales en tablas con claves compuestas.
+    - Tercera forma normal (pág. 7): Elimina las dependencias transitivas, moviendo atributos que dependen de otros atributos a tablas separadas.
+✓ [esquema] Bases de datos · Capítulo 4. Índices · 11.4 s
+    - Índices (pág. 8): Estructuras auxiliares, típicamente árboles B, que permiten buscar filas sin escanear toda la tabla, acelerando búsquedas y ordenamientos pero ralentizando escrituras y consumiendo espacio.
+    - Columnas para indexar (pág. 8): Se recomienda crear índices en columnas utilizadas en cláusulas WHERE, JOIN y ORDER BY, evitando índices en columnas con pocos valores distintos como campos de tipo sí o no.
+✓ [esquema] Redes de computadores · Capítulo 1. El modelo OSI · 28.7 s
+    - Modelo OSI (pág. 1): Arquitectura de referencia que divide la comunicación en siete capas para facilitar el cambio de tecnologías.
+    - Capa Física (pág. 1): Se encarga de transmitir señales como voltajes en cables, pulsos en fibra óptica o ondas de radio, sin manejar direcciones de mensajes.
+    - Capa de Enlace (pág. 1): Agrupa los bits en tramas, utiliza direcciones MAC para entrega local y detecta errores mediante códigos de redundancia cíclica.
+    - Capa de Red (pág. 1): Gestiona el enrutamiento de paquetes entre redes distintas consultando tablas de dirección de destino.
+    - Capa de Transporte (pág. 1): Entrega datos a la aplicación correcta mediante puertos, garantizando orden y reenvío de datos perdidos (TCP) o ofreciendo un servicio más rápido sin garantías (UDP).
+    - Capas de Sesión, Presentación y Aplicación (pág. 1): Estas capas suelen fundirse en la práctica, donde residen servicios como HTTP, DNS y correo electrónico, accesibles directamente al usuario final.
+✓ [esquema] Redes de computadores · Capítulo 2. TCP/IP · 20.3 s
+    - Modelo TCP/IP (pág. 2): Es el estándar de referencia para Internet, compuesto por cuatro capas: acceso a la red, Internet, transporte y aplicación, y nació de un proyecto militar.
+    - Direcciones IPv4 (pág. 2): Tienen 32 bits escritos como cuatro números de 0 a 255 separados por puntos, donde la máscara divide la dirección en parte de red y parte de equipo.
+    - NAT (pág. 2): Es la traducción de direcciones que permite que redes domésticas privadas salgan a Internet usando una dirección pública única.
+    - IPv6 (pág. 2): Utiliza 128 bits escritos en hexadecimal en ocho grupos separados por dos puntos, lo que proporciona suficiente espacio para direcciones públicas en todo el planeta.
+✓ [esquema] Redes de computadores · Capítulo 3. Enrutamiento · 20.7 s
+    - Tabla de enrutamiento (pág. 3): Base de datos interna de un enrutador que contiene la dirección de destino y la interfaz correspondiente para cada paquete, determinando el camino a seguir.
+    - Rutas estáticas (pág. 3): Configuración manual de rutas por parte del administrador de la red, que son predecibles pero no se actualizan automáticamente si cambian las conexiones de la red.
+    - Protocolos dinámicos (pág. 3): Mecanismos que aprenden rutas mediante comunicación con vecinos, incluyendo RIP (basado en saltos), OSPF (calcula el camino más corto) y BGP (decide por políticas de proveedores).
+    - Ruta por defecto (pág. 3): Una ruta especial que captura cualquier paquete que no tenga una coincidencia específica en la tabla, como 0.0.0.0/0, y redirige el tráfico hacia un destino genérico.
+✓ [esquema] Redes de computadores · Capítulo 4. Seguridad en redes · 27.9 s
+    - Cortafuegos (pág. 4): Un sistema que filtra el tráfico de red basándose en reglas de origen, destino, puerto y protocolo, además de verificar el estado de la conexión.
+    - TLS (pág. 4): Tecnología de cifrado que protege la comunicación entre el navegador y el servidor mediante certificados firmados por una autoridad de confianza.
+    - VPN (pág. 4): Una red privada virtual que crea un túnel cifrado sobre una red pública, permitiendo acceso seguro a redes externas.
+    - Ataque de intermediario (pág. 4): Técnica donde un atacante se coloca entre dos equipos para leer o modificar la información que se transmite.
+    - Cambio de contraseñas (pág. 5): Práctica de seguridad que consiste en actualizar las credenciales del enrutador de fábrica para evitar vulnerabilidades.
+    - Red separada para invitados (pág. 5): Estrategia de segmentación que aísla a los usuarios no autorizados en una red distinta para proteger los recursos principales.
+✓ [esquema] Cálculo integral · Capítulo 1. La integral definida · 21.7 s
+    - Integral definida (pág. 1): Mide el área con signo entre una curva y el eje x en un intervalo específico, sumando el valor de la función en cada punto de la franja multiplicado por el ancho de la franja.
+    - Teorema fundamental del cálculo (pág. 1): Permite calcular la integral definida de una función integrable mediante la diferencia de sus antiderivadas en los límites de integración.
+    - Propiedades de la integral (pág. 2): Características como la linealidad (la integral de una suma es la suma de las integrales) y la propiedad de que la integral de una función sobre un intervalo de igual longitud es cero.
+    - Ejemplo de cálculo básico (pág. 2): Aplicación práctica de la integral definida para calcular el área bajo una curva cuadrática usando la regla de la antiderivada.
+✓ [esquema] Cálculo integral · Capítulo 2. Sustitución · 12.7 s
+    - Sustitución (pág. 3): Técnica que deshace la regla de la cadena para resolver integrales mediante cambio de variable.
+    - Cambio de variable (pág. 3): Proceso de reemplazar una función y su derivada por una nueva variable para simplificar la integral.
+    - Límites de integración (pág. 3): Se deben actualizar los límites de la integral definida al realizar el cambio de variable.
+✓ [esquema] Cálculo integral · Capítulo 3. Áreas y volúmenes · 22.4 s
+    - Área entre curvas (pág. 5): Se obtiene mediante la integral de la función superior menos la integral de la función inferior, donde los límites de integración son los puntos de corte de las curvas.
+    - Volumen por discos (pág. 5): Se calcula integrando el cuadrado de la función de altura desde un límite inferior hasta un límite superior multiplicado por pi, aplicable cuando el sólido se genera girando alrededor del eje x.
+    - Volumen por arandelas (pág. 5): Se utiliza cuando el sólido es hueco, calculando el volumen de la región exterior menos el volumen de la región interior.
+    - Cascaron cilíndrico (pág. 6): Método para calcular el volumen al girar una curva alrededor del eje y, utilizando la integral de 2π veces el producto de la distancia al eje por la función de altura.
+✓ [libre] Bases de datos · Capítulo 1. Modelo relacional · 29.8 s
+    - Modelo relacional (pág. 1): Una base de datos relacional organiza la información en tablas, donde cada tabla consta de filas (registros) y columnas (atributos), basándose en la teoría de conjuntos.
+    - Clave primaria (pág. 1): Identifica de manera única cada fila en una tabla, siendo un atributo o combinación de atributos que no puede estar vacío.
+    - Clave foránea (pág. 1): Es una columna que se refiere a la clave primaria de otra tabla, asegurando la integridad referencial al evitar referencias a datos inexistentes.
+    - Relación uno a uno (pág. 2): Ocurre cuando cada registro de una tabla tiene un único registro correspondiente en otra tabla, útil cuando la consulta es poco frecuente o los datos tienen permisos distintos.
+    - Relación uno a muchos (pág. 2): Se da cuando un registro de una tabla está asociado a múltiples registros de otra tabla, como un programa académico con sus múltiples estudiantes.
+    - Tabla intermedia (pág. 2): Es una estructura que resuelve relaciones de muchos a muchos al almacenar las dos claves foráneas necesarias para vincular correctamente las tablas.
+✓ [libre] Bases de datos · Capítulo 2. Lenguaje SQL · 23.9 s
+    - Lenguaje SQL (pág. 3): Lenguaje estándar para definir y consultar bases de datos relacionales, dividido en definición de datos y manipulación.
+    - SELECT (pág. 3): Cláusula que selecciona las columnas a mostrar en el resultado de la consulta.
+    - WHERE (pág. 3): Cláusula que filtra las filas basándose en las condiciones especificadas.
+    - GROUP BY (pág. 3): Cláusula que agrupa las filas para realizar operaciones de agregación como contar o sumar.
+    - HAVING (pág. 4): Cláusula que filtra los grupos resultantes de las agregaciones, aplicándose después de GROUP BY.
+    - Agregaciones (pág. 4): Funciones que resumen múltiples filas en un solo valor, incluyendo COUNT, SUM, AVG, MIN y MAX.
+✗ [libre] Bases de datos · Capítulo 3. Normalización · 30.0 s
+    «Primera forma normal» sin definición: { "conceptos": [ { "nombre": "Primera forma normal", "definición": "Requiere que cada celda de una tabla contenga valores atómicos, evitando listas o grupos rep
+✓ [libre] Bases de datos · Capítulo 4. Índices · 11.3 s
+    - Índices (pág. 8): Estructuras auxiliares, típicamente árboles B, que permiten buscar filas sin escanear toda la tabla, acelerando búsquedas y ordenamientos pero ralentizando escrituras y consumiendo espacio.
+    - Columnas para indexar (pág. 8): Se recomienda crear índices en columnas utilizadas en cláusulas WHERE, JOIN y ORDER BY, evitando índices en columnas con pocos valores distintos como campos de tipo sí o no.
+✓ [libre] Redes de computadores · Capítulo 1. El modelo OSI · 29.7 s
+    - Modelo OSI (pág. 1): Arquitectura de referencia que divide la comunicación en siete capas para facilitar el cambio de tecnologías.
+    - Capa Física (pág. 1): Se encarga de transmitir señales como voltajes en cables, pulsos en fibra óptica o ondas de radio, sin manejar direcciones de mensajes.
+    - Capa de Enlace (pág. 1): Agrupa los bits en tramas, utiliza direcciones MAC para entrega local y detecta errores mediante códigos de redundancia cíclica.
+    - Capa de Red (pág. 1): Gestiona el enrutamiento de paquetes entre redes distintas consultando tablas de dirección de destino.
+    - Capa de Transporte (pág. 1): Entrega datos a la aplicación correcta mediante puertos, garantizando orden y reenvío de datos perdidos (TCP) o ofreciendo un servicio más rápido sin garantías (UDP).
+    - Capas de Sesión, Presentación y Aplicación (pág. 1): Estas capas suelen fundirse en la práctica, donde residen servicios como HTTP, DNS y correo electrónico, accesibles directamente al usuario final.
+✓ [libre] Redes de computadores · Capítulo 2. TCP/IP · 19.6 s
+    - Modelo TCP/IP (pág. 2): Es el estándar de referencia para Internet, compuesto por cuatro capas: acceso a la red, Internet, transporte y aplicación, y nació de un proyecto militar.
+    - Direcciones IPv4 (pág. 2): Tienen 32 bits escritos como cuatro números de 0 a 255 separados por puntos, donde la máscara divide la dirección en parte de red y parte de equipo.
+    - NAT (pág. 2): Es la traducción de direcciones que permite que redes domésticas privadas salgan a Internet usando una dirección pública única.
+    - IPv6 (pág. 2): Utiliza 128 bits escritos en hexadecimal en ocho grupos separados por dos puntos, lo que proporciona suficiente espacio para direcciones públicas en todo el planeta.
+✓ [libre] Redes de computadores · Capítulo 3. Enrutamiento · 24.5 s
+    - Tabla de enrutamiento (pág. 3): Base de datos interna de un enrutador que contiene la dirección de destino y la interfaz correspondiente para cada paquete, determinando el camino a seguir.
+    - Rutas estáticas (pág. 3): Configuración manual de rutas por parte del administrador de la red, que son predecibles pero no se actualizan automáticamente si cambian las conexiones de la red.
+    - Protocolos dinámicos (pág. 3): Mecanismos que aprenden rutas mediante comunicación con vecinos, incluyendo RIP (basado en saltos), OSPF (calcula el camino más corto) y BGP (decide por políticas de proveedores).
+    - Ruta por defecto (pág. 3): Una ruta especial que captura cualquier paquete que no tenga una coincidencia específica en la tabla, como 0.0.0.0/0, y redirige el tráfico hacia un destino genérico.
+✓ [libre] Redes de computadores · Capítulo 4. Seguridad en redes · 31.3 s
+    - Cortafuegos (pág. 4): Un sistema que filtra el tráfico de red basándose en reglas de origen, destino, puerto y protocolo, además de verificar el estado de la conexión.
+    - TLS (pág. 4): Tecnología de cifrado que protege la comunicación entre el navegador y el servidor mediante certificados firmados por una autoridad de confianza.
+    - VPN (pág. 4): Una red privada virtual que crea un túnel cifrado sobre una red pública, permitiendo acceso seguro a redes externas.
+    - Ataque de intermediario (pág. 4): Técnica donde un atacante se coloca entre dos equipos para leer o modificar la información que se transmite.
+    - Cambio de contraseñas (pág. 5): Práctica de seguridad que consiste en actualizar las credenciales del enrutador de fábrica para evitar vulnerabilidades.
+    - Red separada para invitados (pág. 5): Estrategia de segmentación que aísla a los usuarios no autorizados en una red distinta para proteger los recursos principales.
+✗ [libre] Cálculo integral · Capítulo 1. La integral definida · 14.7 s
+    «Propiedades de la integral» sin definición: ```json {"conceptos":[{"nombre":"Integral definida","defin":"Mide el área con signo entre una función y el eje x en un intervalo específico, sumando valores de 
+✓ [libre] Cálculo integral · Capítulo 2. Sustitución · 14.5 s
+    - Sustitución (pág. 3): Técnica que deshace la regla de la cadena para resolver integrales mediante cambio de variable.
+    - Cambio de variable (pág. 3): Proceso de reemplazar una función y su derivada por una nueva variable para simplificar la integral.
+    - Límites de integración (pág. 3): Se deben actualizar los límites de la integral definida al realizar el cambio de variable.
+✓ [libre] Cálculo integral · Capítulo 3. Áreas y volúmenes · 21.5 s
+    - Área entre curvas (pág. 5): Se obtiene mediante la integral de la función superior menos la integral de la función inferior, donde los límites de integración son los puntos de corte de las curvas.
+    - Volumen por discos (pág. 5): Se calcula integrando el cuadrado de la función de altura desde un límite inferior hasta un límite superior multiplicado por pi, aplicable cuando el sólido se genera girando alrededor del eje x.
+    - Volumen por arandelas (pág. 5): Se utiliza cuando el sólido es hueco, calculando el volumen de la región exterior menos el volumen de la región interior.
+    - Cascaron cilíndrico (pág. 6): Método para calcular el volumen al girar una curva alrededor del eje y, utilizando la integral de 2π veces el producto de la distancia al eje por la función de altura.

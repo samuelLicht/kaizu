@@ -85,9 +85,8 @@ kbd {
   align-items: center;
   gap: var(--s-3);
   padding: 0 var(--s-4);
-  background: color-mix(in srgb, var(--u-bg) 92%, transparent);
+  background: var(--u-bg);
   border-bottom: 1px solid var(--u-border);
-  backdrop-filter: blur(6px);
   transform: translateY(0);
   transition:
     transform var(--t-base) var(--ease-out),
@@ -97,14 +96,18 @@ kbd {
 .topbar[data-hidden="true"] {
   transform: translateY(-100%);
   opacity: 0;
+  /* Recortada del todo para que no quede ningún borde pintado; sigue alcanzable con Tab. */
+  clip-path: inset(0 0 100% 0);
   transition:
     transform var(--t-base) var(--ease-in),
-    opacity var(--t-base) var(--ease-in);
+    opacity var(--t-base) var(--ease-in),
+    clip-path 0s linear var(--t-base);
 }
 
 .topbar:focus-within {
   transform: translateY(0);
   opacity: 1;
+  clip-path: none;
 }
 
 .brand {
@@ -198,8 +201,18 @@ kbd {
   height: 100%;
 }
 
+.universe::after {
+  /* Oscurece el cielo detrás del texto para que se lea bien. */
+  content: "";
+  position: absolute;
+  inset: 45% 0 0 0;
+  background: linear-gradient(to bottom, transparent, var(--u-bg) 70%);
+  pointer-events: none;
+}
+
 .universe-empty {
   position: relative;
+  z-index: 1;
   max-width: 380px;
   margin: var(--s-7);
 }

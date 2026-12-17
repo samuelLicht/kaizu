@@ -42,11 +42,19 @@ fn app_info(state: State<'_, AppState>) -> Result<AppInfo, String> {
 }
 
 fn detect_hardware() -> Hardware {
-    let mut sys = sysinfo::System::new();
-    sys.refresh_memory();
     // La memoria de la tarjeta gráfica se mide en la fase del motor de IA.
+    let ram_bytes = match sysinfo::System::new() {
+        Ok(mut sys) => {
+            sys.refresh_memory();
+            sys.total_memory()
+        }
+        Err(err) => {
+            log::warn!("no pude leer la memoria del equipo: {err}");
+            0
+        }
+    };
     Hardware {
-        ram_bytes: sys.total_memory(),
+        ram_bytes,
         vram_bytes: None,
     }
 }

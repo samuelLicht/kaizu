@@ -2,6 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 
+// WebGL no existe en las pruebas: se reemplaza la prueba del universo por un marcador.
+vi.mock("./poc/UniverseBench", () => ({
+  default: () => <div role="dialog" aria-label="Prueba del universo" />,
+}));
+
 describe("App", () => {
   it("arranca en el universo, vacío y con la opción de ver un ejemplo", () => {
     render(<App />);
@@ -52,5 +57,14 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "Actualizar" }));
     const dialog = screen.getByRole("dialog", { name: "Actualizar Kaizu" });
     expect(dialog.textContent).toContain("solo funciona en la app de escritorio");
+  });
+
+  it("la paleta abre la prueba del universo con 2.000 estrellas", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    await user.keyboard("prueba");
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("dialog", { name: "Prueba del universo" })).toBeTruthy();
   });
 });

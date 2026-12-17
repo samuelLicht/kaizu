@@ -8,7 +8,7 @@ const SECONDS_3D = 15;
 const SECONDS_IDLE = 10;
 const SECONDS_2D = 10;
 
-type Phase = "3d" | "idle" | "2d" | "done";
+type Phase = "layout" | "3d" | "idle" | "2d" | "done";
 
 interface Result {
   layoutMs: number;
@@ -79,6 +79,11 @@ function Universe({ graph, phase, onFrame }: { graph: BenchGraph; phase: Phase; 
 
 function Universe2D({ graph, onFrame, onDone }: { graph: BenchGraph; onFrame: (ms: number) => void; onDone: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  // Las funciones van en refs para que un render del panel no reinicie la medición.
+  const frameRef = useRef(onFrame);
+  const doneRef = useRef(onDone);
+  frameRef.current = onFrame;
+  doneRef.current = onDone;
   useEffect(() => {
     const el = canvas.current;
     const ctx = el?.getContext("2d");
@@ -86,17 +91,19 @@ function Universe2D({ graph, onFrame, onDone }: { graph: BenchGraph; onFrame: (m
     const dpr = window.devicePixelRatio || 1;
     el.width = el.clientWidth * dpr;
     el.height = el.clientHeight * dpr;
+    // Escala según lo lejos que quedó la estrella más alejada del centro.
+    const reach = Math.max(1, ...graph.nodes.map((n) => Math.hypot(n.x ?? 0, n.y ?? 0, n.z ?? 0)));
     const start = performance.now();
     let last = start;
     let raf = 0;
     function draw(now: number) {
       if (!el || !ctx) return;
-      onFrame(now - last);
+      frameRef.current(now - last);
       last = now;
       const a = ((now - start) / 1000) * 0.25;
       const cos = Math.cos(a);
       const sin = Math.sin(a);
-      const k = Math.min(el.width, el.height) / 300;
+      const k = (Math.min(el.width, el.height) * 0.45) / reach;
       const cx = el.width / 2;
       const cy = el.height / 2;
       const px = (n: BenchGraph["nodes"][number]) => cx + ((n.x ?? 0) * cos - (n.z ?? 0) * sin) * k;
@@ -121,14 +128,14 @@ function Universe2D({ graph, onFrame, onDone }: { graph: BenchGraph; onFrame: (m
         ctx.fill();
       }
       if (now - start < SECONDS_2D * 1000) raf = requestAnimationFrame(draw);
-      else onDone();
+      else doneRef.current();
     }
     raf = requestAnimationFrame((t) => {
       last = t;
       raf = requestAnimationFrame(draw);
     });
     return () => cancelAnimationFrame(raf);
-  }, [graph, onFrame, onDone]);
+  }, [graph]);
   return <canvas ref={canvas} className="bench-canvas" />;
 }
 
@@ -147,15 +154,25 @@ function report(r: Result): string {
 }
 
 export default function UniverseBench({ onClose }: { onClose: () => void }) {
-  const graph = useMemo(() => buildGraph(CONCEPTS), []);
-  const [phase, setPhase] = useState<Phase>("3d");
-  const [result, setResult] = useState<Result>({ layoutMs: graph.layoutMs, renderer: "?", fps3d: null, idleFrames: 0, fps2d: null });
+  const [graph, setGraph] = useState<BenchGraph | null>(null);
+  const [phase, setPhase] = useState<Phase>("layout");
+  const [result, setResult] = useState<Result>({ layoutMs: 0, renderer: "?", fps3d: null, idleFrames: 0, fps2d: null });
   const [copied, setCopied] = useState(false);
   const frames3d = useRef<number[]>([]);
   const frames2d = useRef<number[]>([]);
   const idle = useRef(0);
 
   useEffect(() => {
+    if (phase === "layout") {
+      // Se calcula después de pintar el panel, para que se vea qué está pasando.
+      const t = window.setTimeout(() => {
+        const g = buildGraph(CONCEPTS);
+        setGraph(g);
+        setResult((r) => ({ ...r, layoutMs: g.layoutMs }));
+        setPhase("3d");
+      }, 120);
+      return () => window.clearTimeout(t);
+    }
     if (phase === "3d") {
       // El primer segundo se descarta: incluye subir la geometría a la tarjeta.
       const warm = window.setTimeout(() => (frames3d.current = []), 1000);
@@ -181,6 +198,7 @@ export default function UniverseBench({ onClose }: { onClose: () => void }) {
 
   const text = report(result);
   const status: Record<Phase, string> = {
+    layout: "Calculando dónde va cada estrella…",
     "3d": `Girando el universo 3D durante ${SECONDS_3D} s…`,
     idle: `En reposo ${SECONDS_IDLE} s: mira la columna GPU de Kaizu en el Administrador de tareas.`,
     "2d": `Probando la vista 2D durante ${SECONDS_2D} s…`,
@@ -190,7 +208,7 @@ export default function UniverseBench({ onClose }: { onClose: () => void }) {
   return (
     <div className="bench" role="dialog" aria-modal="true" aria-label="Prueba del universo">
       <div className="bench-stage">
-        {phase === "2d" ? (
+        {!graph ? null : phase === "2d" ? (
           <Universe2D
             graph={graph}
             onFrame={(ms) => frames2d.current.push(ms)}

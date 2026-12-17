@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 001 | Tauri 2 + Rust + React | liviano, nativo en Windows, conocido por NOVA | tomada |
 | 002 | SQLite con FTS5 y sqlite-vec | una sola base local para texto, palabras y vectores | tomada |
-| 003 | Motor de IA en proceso aparte; llama-server u Ollama | se decide midiendo | [PoC 1] |
+| 003 | Motor de IA en proceso aparte: llama-server con Vulkan, y su versión solo CPU para equipos sin tarjeta | prueba 1: pesa 77 MB contra 2,3 GB de Ollama, arranca más rápido, escribe más rápido en CPU (14 contra 9,9 tok/s con 4B) y en tarjeta queda cerca (70 contra 76 tok/s con 9B); Vulkan sirve también en tarjetas AMD e Intel | tomada |
 | 004 | Qwen3.5 por perfil + Qwen3-Embedding-0.6B | Apache-2.0, español, tamaños pequeños | tomada |
 | 005 | PDF.js para ver y extraer; DOCX en Rust | sin AGPL y sin binarios extra | tomada |
 | 006 | Sin Python | un instalador y menos memoria | tomada |
@@ -21,3 +21,12 @@
 | 017 | Todo en tonos oscuros, también la lectura | estudiar de noche sin cansar la vista | tomada |
 | 018 | El universo es la pantalla principal; cada planeta abre sus guías de estudio | el mapa es lo primero que se ve | tomada |
 | 019 | Botón Actualizar desde la carpeta del proyecto (git pull, compilar, instalar) | mismo flujo que NOVA, sin servicios externos | tomada |
+| 020 | PDF: texto por página con PDF.js, sin las líneas que se repiten en la mitad de las páginas (encabezados y pies); una página sin texto se marca como escaneada. DOCX: títulos por nivel de esquema, nombre del estilo o estilo base, con tope de 64 MB por parte | prueba 3: 20 de 20 páginas y 3 de 3 documentos | tomada |
+| 021 | Sin filtro por similitud: "No lo encuentro" lo decide el modelo con los 3 mejores fragmentos | prueba 4: las similitudes de las preguntas con y sin respuesta se cruzan (0,33 a 0,83 contra 0,15 a 0,63) y con 9B, 4B y 2B el mejor umbral fue 0 | tomada |
+| 022 | La propuesta de conceptos siempre usa la gramática JSON del motor | prueba 5: con gramática 11 de 11 (9B y 2B) y 10 de 11 (4B); sin ella el 4B dio 1 de 11 | tomada |
+| 023 | Las fórmulas de las respuestas se dibujan con KaTeX (MIT) | el modelo escribe en LaTeX | propuesta |
+| 024 | Las posiciones del universo se calculan fuera de la interfaz (Web Worker) y se guardan | prueba 2: 6 a 7 s en un equipo lento y 3,5 s en el equipo de referencia, con la ventana congelada | tomada |
+| 025 | Los vectores van en la tarjeta cuando la hay, en el mismo equipo que el chat, y se calculan de a 16 fragmentos en segundo plano | prueba 1b: 150 fragmentos/s en tarjeta contra 2,2 en procesador; con chat al mismo tiempo el chat baja de 75 a 48 tok/s, que sigue siendo cómodo. En equipos sin tarjeta la importación tarda minutos y debe mostrar su avance | tomada |
+| 026 | Perfiles de modelo: 9B con tarjeta de 8 GB o más, 4B con menos memoria de video, 2B solo con procesador | pruebas 1, 4 y 5: con tarjeta, 9B y 4B responden igual de bien en 1 s, y el 9B propone conceptos sin fallos; el 2B en CPU sigue siendo usable (2,3 s por respuesta) | tomada |
+| 027 | La propuesta de conceptos se valida al llegar (páginas del capítulo, sin repetidos) y se reintenta una vez si falla | prueba 5: aun con gramática, el 4B dio 1 salida inválida de 11 | tomada |
+| 028 | El PDF se lee en la interfaz con PDF.js (líneas con su posición) y el núcleo en Rust arma párrafos, títulos e índice; el DOCX se lee entero en Rust. Kaizu guarda una copia con el nombre de su SHA-256 | un solo lector de PDF para ver y para extraer, sin binarios extra; la copia no depende de que el archivo original siga en su lugar | tomada |

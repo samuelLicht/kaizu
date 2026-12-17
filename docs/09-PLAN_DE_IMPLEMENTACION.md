@@ -12,6 +12,10 @@ Fases cortas, cada una usable sola y sin fechas. Al final de cada fase: pruebas 
 | 5 | Estados, accesibilidad, rendimiento, instalador, demo web, README con capturas y video | publicar |
 | 6 | Solicitud de firma a SignPath Foundation, solo con tu permiso | quitar el aviso de Windows |
 
+## Estado
+- Fase 0: lista.
+- Fase 1: construida, falta probarla en el equipo de referencia. Importa PDF y DOCX desde el botón o arrastrando archivos, guarda una copia por su huella SHA-256 (un archivo repetido no se importa dos veces), lee el PDF por páginas con modo noche o como texto corrido, muestra el índice, busca por palabras en todo (Ctrl+K) y dentro del documento (Ctrl+F), y pinta cada documento como un planeta con sus secciones como lunas.
+
 ## Repositorio y commits
 - Repositorio: samuelLicht/kaizu, público, con licencia MIT.
 - Conventional Commits, con tu correo noreply, sin rastros de IA en archivos, commits ni carpetas.

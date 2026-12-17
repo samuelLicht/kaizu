@@ -20,7 +20,7 @@ Las pruebas 3 a 6 se corrieron primero en el contenedor de desarrollo (Linux, 4 
 | # | Resultado en el contenedor | Falta |
 |---|---|---|
 | 1 | Script listo (`poc/1-motor`) | correrlo en el equipo de referencia |
-| 2 | Funciona de punta a punta: 3D, reposo y 2D. Calcular las posiciones de 2.000 estrellas tomó 6 a 7 s y congela la ventana mientras tanto | cuadros por segundo y GPU en reposo en el equipo de referencia |
+| 2 | Funciona de punta a punta: 3D, reposo y 2D. Calcular las posiciones de 2.000 estrellas tomó 6 a 7 s y congela la ventana mientras tanto. **Equipo de referencia (RTX 4070 SUPER, D3D11 por ANGLE, 2048×1152 a escala 1,25):** 3D a 240 cuadros/s de promedio y 181 en el 1 % más lento; 2D a 240 y 215; 1 cuadro dibujado en 10 s de reposo; posiciones en 3,5 s. Pasa: 240 es el tope de la pantalla de 240 Hz | porcentaje de GPU en reposo en el Administrador de tareas |
 | 3 | PDF.js: 20 de 20 páginas correctas en tres libros de muestra (una columna con encabezado y pie, dos columnas, símbolos matemáticos y una página escaneada). DOCX: 3 de 3, con 24 de 24 títulos en su nivel, viñetas y tablas | revisar 20 páginas de un libro real tuyo |
 | 4 | La búsqueda trajo la página correcta en 30 de 30. El modelo respondió con el dato y la cita correcta en 28 de 30 y dijo "No lo encuentro" en 9 de 10. Ninguna cita a un fragmento inexistente. 3,2 s por respuesta | repetir con 9B y 4B; fijar el umbral |
 | 5 | Con gramática JSON: 11 de 11 salidas válidas, 4,4 conceptos por capítulo, 21 s por capítulo. Sin gramática: 9 de 11 (cambió el nombre de un campo) | tiempos con 9B, 4B y 2B en CPU |

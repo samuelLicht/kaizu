@@ -73,8 +73,19 @@ function Get-Archivo($Url, $Destino, $Sha) {
 }
 
 function Get-Lanzamiento($Repo, $Patron) {
-    $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ 'User-Agent' = 'kaizu-pruebas' }
+    $h = @{ 'User-Agent' = 'kaizu-pruebas' }
+    $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers $h
     $a = $rel.assets | Where-Object { $_.name -match $Patron } | Select-Object -First 1
+    # Algunos proyectos publican un "latest" que solo apunta a la versión nocturna
+    # (nightly-tag.txt). En ese caso se busca el archivo en los lanzamientos recientes.
+    if (-not $a) {
+        $lista = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases?per_page=30" -Headers $h
+        foreach ($r in $lista) {
+            if ($r.draft) { continue }
+            $x = $r.assets | Where-Object { $_.name -match $Patron } | Select-Object -First 1
+            if ($x) { $rel = $r; $a = $x; break }
+        }
+    }
     if (-not $a) {
         Write-Host "Archivos de $Repo $($rel.tag_name):"
         $rel.assets | ForEach-Object { Write-Host "  $($_.name)" }

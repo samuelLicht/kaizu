@@ -1,6 +1,6 @@
 # Kaizu
 
-Kaizu (海図, "carta de navegación") convierte tus PDF y documentos de Word en un mapa de conceptos para estudiar. A la izquierda, un universo donde cada disciplina es un planeta, cada módulo un satélite y cada concepto una estrella. A la derecha, la lectura en una hoja clara. Las preguntas se responden con citas a la página y los conceptos se repasan con flashcards (FSRS).
+Kaizu (海図, "carta de navegación") convierte tus PDF y documentos de Word en un mapa de conceptos para estudiar. La pantalla principal es un universo donde cada materia es un planeta, cada módulo una luna y cada concepto una estrella; al abrir un planeta aparecen sus guías de estudio. Todo en tonos oscuros para estudiar de noche. Las preguntas se responden con citas a la página y los conceptos se repasan con flashcards (FSRS).
 
 Todo corre en tu equipo: los documentos no salen de tu computador y la IA es local. Costo cero.
 
@@ -8,9 +8,11 @@ Todo corre en tu equipo: los documentos no salen de tu computador y la IA es loc
 
 ## Qué hay hoy
 
-- Ventana de escritorio con Tauri 2, con el universo oscuro y la lectura en papel lado a lado.
-- Separador movible con el ratón o con las flechas del teclado; doble clic lo restablece.
-- `Ctrl` `K` abre la paleta de comandos y `Ctrl` `\` muestra u oculta el universo. En pantallas de menos de 1280 px el universo arranca oculto.
+- Ventana de escritorio con Tauri 2, toda en tonos oscuros.
+- El universo como pantalla principal, con un ejemplo de cuatro materias: cada planeta abre un panel con sus guías de estudio y sus módulos.
+- Pestaña de lectura, que recibirá los documentos importados.
+- Botón **Actualizar**: baja los cambios de GitHub en tu carpeta del proyecto, compila la versión nueva y abre el instalador.
+- `Ctrl` `K` abre la paleta de comandos y `Ctrl` `\` cambia entre universo y lectura.
 - Barra superior mínima que se esconde sola y vuelve al acercar el puntero.
 - Base de datos SQLite con migraciones y búsqueda por palabras (FTS5) lista para los documentos.
 - Perfil del equipo (alto, medio o liviano) para decidir cuánta IA y cuánto 3D se pide.
@@ -38,6 +40,16 @@ cargo test        # pruebas del núcleo
 pnpm build        # instalador de Windows (NSIS)
 pnpm build:web    # solo la interfaz, en apps/desktop/dist
 ```
+
+### Actualizar desde la app
+
+El botón **Actualizar** usa tu propia copia del proyecto. La primera vez:
+
+1. Clona el repositorio: `git clone https://github.com/samuelLicht/kaizu.git`.
+2. En Kaizu, pulsa **Actualizar** y elige esa carpeta.
+3. Kaizu hace `git pull`, instala dependencias si cambiaron, ejecuta `pnpm build` y abre el instalador nuevo.
+
+Si la carpeta tiene cambios sin guardar en git, no actualiza encima de ellos. El registro completo queda en la carpeta de registros de la app, en `actualizacion.log`.
 
 ## Estructura
 

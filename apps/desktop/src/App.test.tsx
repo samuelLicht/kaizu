@@ -1,22 +1,40 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 
 describe("App", () => {
-  beforeEach(() => {
-    Object.defineProperty(window, "innerWidth", { value: 1440, configurable: true });
-    window.localStorage.clear();
-  });
-
-  it("muestra la pantalla vacía con el universo y la lectura", () => {
+  it("arranca en el universo, vacío y con la opción de ver un ejemplo", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: "Importa tu primer PDF o documento de Word" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Universo de conceptos" })).toBeTruthy();
-    expect(screen.getByRole("separator")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Aquí vivirán tus materias" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Universo" }).getAttribute("aria-current")).toBe("page");
   });
 
-  it("Ctrl+\\ oculta y vuelve a mostrar el universo", () => {
+  it("un planeta de ejemplo abre su panel de guías y Escape lo cierra", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "Ver un ejemplo" }));
+    await user.click(screen.getByRole("button", { name: "Abrir Bases de datos, 18 conceptos" }));
+    const panel = screen.getByRole("complementary", { name: "Bases de datos" });
+    expect(panel.textContent).toContain("Guía de estudio");
+    expect(panel.textContent).toContain("Normalización");
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("complementary")).toBeNull();
+  });
+
+  it("los planetas se abren también con el teclado", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "Ver un ejemplo" }));
+    screen.getByRole("button", { name: /Abrir Redes de computadores/ }).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("complementary", { name: "Redes de computadores" })).toBeTruthy();
+  });
+
+  it("Ctrl+\\ cambia entre el universo y la lectura", () => {
     render(<App />);
     fireEvent.keyDown(window, { key: "\\", code: "Backslash", ctrlKey: true });
+    expect(screen.getByRole("heading", { name: "Importa tu primer PDF o documento de Word" })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Universo de conceptos" })).toBeNull();
     fireEvent.keyDown(window, { key: "\\", code: "Backslash", ctrlKey: true });
     expect(screen.getByRole("region", { name: "Universo de conceptos" })).toBeTruthy();
@@ -28,17 +46,11 @@ describe("App", () => {
     expect(screen.getByRole("dialog", { name: "Paleta de comandos" })).toBeTruthy();
   });
 
-  it("arranca sin universo en pantallas angostas", () => {
-    Object.defineProperty(window, "innerWidth", { value: 1100, configurable: true });
+  it("el botón Actualizar abre la ventana de actualización", async () => {
+    const user = userEvent.setup();
     render(<App />);
-    expect(screen.queryByRole("region", { name: "Universo de conceptos" })).toBeNull();
-  });
-
-  it("el separador se mueve con las flechas", () => {
-    render(<App />);
-    const sep = screen.getByRole("separator");
-    const before = Number(sep.getAttribute("aria-valuenow"));
-    fireEvent.keyDown(sep, { key: "ArrowRight" });
-    expect(Number(sep.getAttribute("aria-valuenow"))).toBeGreaterThan(before);
+    await user.click(screen.getByRole("button", { name: "Actualizar" }));
+    const dialog = screen.getByRole("dialog", { name: "Actualizar Kaizu" });
+    expect(dialog.textContent).toContain("solo funciona en la app de escritorio");
   });
 });

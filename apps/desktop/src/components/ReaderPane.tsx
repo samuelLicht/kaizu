@@ -44,7 +44,7 @@ export function ReaderPane({ info, loaded }: Props) {
             <dt>
               <kbd>Ctrl</kbd> <kbd>\</kbd>
             </dt>
-            <dd>{t("shortcuts.universe")}</dd>
+            <dd>{t("shortcuts.switchView")}</dd>
           </dl>
         </section>
 

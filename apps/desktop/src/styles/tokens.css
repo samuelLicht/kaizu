@@ -1,4 +1,4 @@
-/* Identidad "Atlas abierto": universo oscuro a la izquierda, papel claro a la derecha. */
+/* Identidad "Atlas abierto", toda en tonos oscuros para estudiar de noche sin cansar la vista. */
 :root {
   /* Universo */
   --u-bg: #0e0b1f;
@@ -9,21 +9,32 @@
   --u-muted: #8a82ad;
   --u-accent: #b9a6ff;
 
-  /* Papel */
-  --p-bg: #faf8f3;
-  --p-surface: #ffffff;
-  --p-border: #e2ddd0;
-  --p-text: #1e1a2e;
-  --p-text-2: #5e5872;
-  --p-accent: #5b3fd1;
-  --p-highlight: #ece6fb;
-  --p-button: #2b2150;
-  --p-button-hover: #3a2d6b;
+  /* Planetas */
+  --planet-violeta: #6f58d6;
+  --planet-violeta-light: #c9bbff;
+  --planet-turquesa: #2f8f86;
+  --planet-turquesa-light: #9be3da;
+  --planet-ambar: #a8762a;
+  --planet-ambar-light: #f3d28f;
+  --planet-coral: #b0564b;
+  --planet-coral-light: #f6b2a6;
+
+  /* Lectura: oscura y un poco más cálida que el universo */
+  --r-bg: #14111e;
+  --r-surface: #1c1829;
+  --r-border: #2e2940;
+  --r-text: #e8e4ef;
+  --r-text-2: #aea8c0;
+  --r-accent: #c4b5ff;
+  --r-highlight: #261f42;
+  --r-button: #b9a6ff;
+  --r-button-text: #170f33;
+  --r-button-hover: #cdbfff;
 
   /* Estados */
-  --success: #2f7d5b;
-  --warning: #a4661b;
-  --danger: #b3364a;
+  --success: #6fd3a4;
+  --warning: #f0c070;
+  --danger: #ff9aa8;
 
   /* Tipografía */
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -59,8 +70,7 @@
   --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
 
   --topbar-h: 44px;
-  --reader-min: 560px;
-  --separator-w: 10px;
+  --panel-w: 400px;
 }
 
 @media (prefers-reduced-motion: reduce) {

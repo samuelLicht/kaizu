@@ -23,6 +23,7 @@ Comprobado el 17 de diciembre de 2026 en npm, crates.io y los archivos de licenc
 | SQLite | dominio público | [H] |
 | windows (DXGI) | MIT o Apache-2.0 | [V] |
 | sysinfo | MIT | [V] |
+| tauri-plugin-dialog (selector de carpetas) | Apache-2.0 o MIT | [V] |
 | Libros de prueba con licencia abierta | por confirmar uno por uno | [H] |
 
 Descartados: PyMuPDF (AGPL o comercial), Tiptap Pro (pago), PDFium (no hace falta: PDF.js extrae el texto).

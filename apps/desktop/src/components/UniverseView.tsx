@@ -1,0 +1,134 @@
+import { useMemo, useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { SKY, placePlanets, type Planet } from "../lib/planets";
+import { backgroundStars } from "../lib/stars";
+
+interface Props {
+  planets: Planet[];
+  isExample: boolean;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onShowExample: () => void;
+  onHideExample: () => void;
+}
+
+export function UniverseView({ planets, isExample, selectedId, onSelect, onShowExample, onHideExample }: Props) {
+  const { t } = useTranslation();
+  const stars = useMemo(() => backgroundStars(180), []);
+  const placed = useMemo(() => placePlanets(planets), [planets]);
+  const [showSoon, setShowSoon] = useState(false);
+
+  function onPlanetKey(e: KeyboardEvent<SVGGElement>, id: string) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onSelect(id);
+    }
+  }
+
+  return (
+    <section className="universe" aria-label={t("universe.label")} data-has-selection={selectedId !== null}>
+      <svg className="universe-sky" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        {stars.map((s, i) => (
+          <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="var(--u-text)" opacity={s.opacity} />
+        ))}
+      </svg>
+
+      {placed.length > 0 && (
+        <svg
+          className="universe-map"
+          viewBox={`0 0 ${SKY.width} ${SKY.height}`}
+          preserveAspectRatio="xMidYMid meet"
+          role="group"
+          aria-label={t("universe.planets")}
+        >
+          <defs>
+            <radialGradient id="sun-glow">
+              <stop offset="0%" stopColor="var(--u-accent)" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="var(--u-accent)" stopOpacity="0" />
+            </radialGradient>
+            {placed.map((p) => (
+              <radialGradient key={p.id} id={`shade-${p.id}`} cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stopColor={`var(--planet-${p.hue}-light)`} />
+                <stop offset="100%" stopColor={`var(--planet-${p.hue})`} />
+              </radialGradient>
+            ))}
+          </defs>
+          {placed.map((p) => (
+            <ellipse
+              key={`orbit-${p.id}`}
+              className="orbit"
+              cx={SKY.width / 2}
+              cy={SKY.height / 2}
+              rx={p.orbitRx}
+              ry={p.orbitRy}
+            />
+          ))}
+          <circle cx={SKY.width / 2} cy={SKY.height / 2} r={60} fill="url(#sun-glow)" />
+          <circle className="core" cx={SKY.width / 2} cy={SKY.height / 2} r={9} />
+          {placed.map((p) => (
+            <g
+              key={p.id}
+              className="planet"
+              role="button"
+              tabIndex={0}
+              aria-label={t("universe.openPlanet", { name: p.name, count: p.concepts })}
+              aria-pressed={selectedId === p.id}
+              data-selected={selectedId === p.id}
+              onClick={() => onSelect(p.id)}
+              onKeyDown={(e) => onPlanetKey(e, p.id)}
+            >
+              <circle className="planet-halo" cx={p.x} cy={p.y} r={p.r + 7} />
+              <circle className="planet-body" cx={p.x} cy={p.y} r={p.r} fill={`url(#shade-${p.id})`} />
+              {p.moons.map((m, i) => (
+                <circle key={i} className="moon" cx={m.x} cy={m.y} r={m.r} />
+              ))}
+              <text className="planet-name" x={p.x} y={p.y + p.r + 28} textAnchor="middle">
+                {p.name}
+              </text>
+            </g>
+          ))}
+        </svg>
+      )}
+
+      {placed.length === 0 ? (
+        <div className="universe-empty">
+          <p className="kicker">{t("universe.kicker")}</p>
+          <h1>{t("universe.emptyTitle")}</h1>
+          <p>{t("universe.emptyBody")}</p>
+          <div className="button-row">
+            <button type="button" className="primary-button" onClick={onShowExample}>
+              {t("universe.showExample")}
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              aria-disabled="true"
+              aria-describedby="universe-import-soon"
+              onClick={() => setShowSoon(true)}
+            >
+              {t("universe.import")}
+            </button>
+          </div>
+          <p
+            id="universe-import-soon"
+            className={showSoon ? "note" : "visually-hidden"}
+            role={showSoon ? "status" : undefined}
+          >
+            {t("universe.importSoon")}
+          </p>
+        </div>
+      ) : (
+        isExample && (
+          <div className="example-chip">
+            <span>{t("universe.exampleBadge")}</span>
+            <button type="button" className="link-button" onClick={onHideExample}>
+              {t("universe.hideExample")}
+            </button>
+          </div>
+        )
+      )}
+
+      {placed.length > 0 && selectedId === null && <p className="universe-hint">{t("universe.hint")}</p>}
+    </section>
+  );
+}

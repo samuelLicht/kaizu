@@ -18,3 +18,6 @@
 | 014 | Instalador sin firma en GitHub Releases; luego SignPath | costo cero | tomada |
 | 015 | Demo web sin IA en GitHub Pages | probar sin instalar | tomada |
 | 016 | Repo público con licencia MIT | portafolio y firma gratis | tomada |
+| 017 | Todo en tonos oscuros, también la lectura | estudiar de noche sin cansar la vista | tomada |
+| 018 | El universo es la pantalla principal; cada planeta abre sus guías de estudio | el mapa es lo primero que se ve | tomada |
+| 019 | Botón Actualizar desde la carpeta del proyecto (git pull, compilar, instalar) | mismo flujo que NOVA, sin servicios externos | tomada |

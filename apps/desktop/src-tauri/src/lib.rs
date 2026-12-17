@@ -1,3 +1,5 @@
+mod update;
+
 use std::sync::Mutex;
 
 use kaizu_core::db::Connection;
@@ -9,6 +11,7 @@ struct AppState {
     db: Mutex<Connection>,
     profile: Profile,
     hardware: Hardware,
+    update: update::UpdateRuntime,
 }
 
 /// Lo que la interfaz necesita saber al arrancar.
@@ -73,6 +76,7 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_main_window(app);
         }))
+        .plugin(tauri_plugin_dialog::init())
         .plugin(
             tauri_plugin_log::Builder::new()
                 .level(log::LevelFilter::Info)
@@ -88,11 +92,18 @@ pub fn run() {
                 db: Mutex::new(db),
                 profile,
                 hardware,
+                update: update::UpdateRuntime::default(),
             });
             show_main_window(app.handle());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![app_info])
+        .invoke_handler(tauri::generate_handler![
+            app_info,
+            update::update_check,
+            update::update_start,
+            update::update_status,
+            update::update_set_folder,
+        ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Kaizu");
 }

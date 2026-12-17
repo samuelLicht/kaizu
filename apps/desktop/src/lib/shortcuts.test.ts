@@ -15,9 +15,9 @@ describe("shortcutFor", () => {
     expect(shortcutFor(key("K"))).toBe("palette");
   });
 
-  it("Ctrl+\\ alterna el universo, también por el código físico de la tecla", () => {
-    expect(shortcutFor(key("\\"))).toBe("toggleUniverse");
-    expect(shortcutFor(key("º", { code: "Backslash" }))).toBe("toggleUniverse");
+  it("Ctrl+\\ cambia entre universo y lectura, también por el código físico de la tecla", () => {
+    expect(shortcutFor(key("\\"))).toBe("switchView");
+    expect(shortcutFor(key("º", { code: "Backslash" }))).toBe("switchView");
   });
 
   it("sin Ctrl no hay atajo", () => {

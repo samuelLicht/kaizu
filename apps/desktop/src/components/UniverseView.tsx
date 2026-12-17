@@ -10,13 +10,24 @@ interface Props {
   onSelect: (id: string) => void;
   onShowExample: () => void;
   onHideExample: () => void;
+  canImport: boolean;
+  onImport: () => void;
 }
 
-export function UniverseView({ planets, isExample, selectedId, onSelect, onShowExample, onHideExample }: Props) {
+export function UniverseView({
+  planets,
+  isExample,
+  selectedId,
+  onSelect,
+  onShowExample,
+  onHideExample,
+  canImport,
+  onImport,
+}: Props) {
   const { t } = useTranslation();
   const stars = useMemo(() => backgroundStars(180), []);
   const placed = useMemo(() => placePlanets(planets), [planets]);
-  const [showSoon, setShowSoon] = useState(false);
+  const [showWeb, setShowWeb] = useState(false);
 
   function onPlanetKey(e: KeyboardEvent<SVGGElement>, id: string) {
     if (e.key === "Enter" || e.key === " ") {
@@ -71,7 +82,11 @@ export function UniverseView({ planets, isExample, selectedId, onSelect, onShowE
               className="planet"
               role="button"
               tabIndex={0}
-              aria-label={t("universe.openPlanet", { name: p.name, count: p.concepts })}
+              aria-label={
+                p.document
+                  ? t("universe.openDocument", { name: p.name })
+                  : t("universe.openPlanet", { name: p.name, count: p.concepts })
+              }
               aria-pressed={selectedId === p.id}
               data-selected={selectedId === p.id}
               onClick={() => onSelect(p.id)}
@@ -96,25 +111,26 @@ export function UniverseView({ planets, isExample, selectedId, onSelect, onShowE
           <h1>{t("universe.emptyTitle")}</h1>
           <p>{t("universe.emptyBody")}</p>
           <div className="button-row">
-            <button type="button" className="primary-button" onClick={onShowExample}>
-              {t("universe.showExample")}
-            </button>
             <button
               type="button"
-              className="secondary-button"
-              aria-disabled="true"
-              aria-describedby="universe-import-soon"
-              onClick={() => setShowSoon(true)}
+              className="primary-button"
+              aria-disabled={!canImport || undefined}
+              aria-describedby={!canImport ? "universe-import-web" : undefined}
+              onClick={() => (canImport ? onImport() : setShowWeb(true))}
             >
               {t("universe.import")}
             </button>
+            <button type="button" className="secondary-button" onClick={onShowExample}>
+              {t("universe.showExample")}
+            </button>
           </div>
+          {canImport && <p className="universe-drop-hint">{t("universe.dropHint")}</p>}
           <p
-            id="universe-import-soon"
-            className={showSoon ? "note" : "visually-hidden"}
-            role={showSoon ? "status" : undefined}
+            id="universe-import-web"
+            className={showWeb ? "note" : "visually-hidden"}
+            role={showWeb ? "status" : undefined}
           >
-            {t("universe.importSoon")}
+            {t("universe.importWeb")}
           </p>
         </div>
       ) : (

@@ -43,4 +43,24 @@ describe("CommandPalette", () => {
     await userEvent.type(screen.getByRole("combobox"), "zzz");
     expect(screen.getByText("No hay comandos con ese nombre.")).toBeTruthy();
   });
+
+  it("busca en los documentos y abre el resultado elegido", async () => {
+    const hit = {
+      documentId: 3,
+      documentTitle: "1984",
+      page: 166,
+      block: 40,
+      section: null,
+      snippet: "la \uE000Policía\uE001 del Pensamiento",
+    };
+    const onSearch = vi.fn().mockResolvedValue([hit]);
+    const onOpenHit = vi.fn();
+    render(<CommandPalette commands={[]} onClose={vi.fn()} onSearch={onSearch} onOpenHit={onOpenHit} />);
+    await userEvent.keyboard("policia");
+    const option = await screen.findByRole("option", { name: /1984/ });
+    expect(option.querySelector("mark")?.textContent).toBe("Policía");
+    await userEvent.keyboard("{Enter}");
+    expect(onSearch).toHaveBeenCalledWith("policia");
+    expect(onOpenHit).toHaveBeenCalledWith(hit, "policia");
+  });
 });

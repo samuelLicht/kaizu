@@ -1,15 +1,21 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { CommandPalette, type Command } from "./components/CommandPalette";
+import { DocumentReader, type DocumentReaderHandle, type ReaderGoal } from "./components/DocumentReader";
+import { ImportTray } from "./components/ImportTray";
+import { LibraryView } from "./components/LibraryView";
 import { PlanetPanel } from "./components/PlanetPanel";
-import { ReaderPane } from "./components/ReaderPane";
 import { TopBar, type View } from "./components/TopBar";
 import { UniverseView } from "./components/UniverseView";
 import { UpdateDialog } from "./components/UpdateDialog";
-import { loadAppInfo, type AppInfo } from "./lib/backend";
-import { EXAMPLE_PLANETS } from "./lib/planets";
+import { isDesktop, loadAppInfo, searchDocuments, type AppInfo, type SearchHit } from "./lib/backend";
+import { EXAMPLE_PLANETS, documentPlanets } from "./lib/planets";
 import { shortcutFor } from "./lib/shortcuts";
 import { useAutoHide } from "./lib/useAutoHide";
+import { isSupported, useLibrary } from "./lib/useLibrary";
+
+const searchAll = (q: string) => searchDocuments(q, undefined, 8);
 
 export function App() {
   const { t } = useTranslation();
@@ -20,11 +26,19 @@ export function App() {
   const [updateOpen, setUpdateOpen] = useState(false);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [reading, setReading] = useState<{ id: number; goal: ReaderGoal | null } | null>(null);
+  const [dropping, setDropping] = useState(false);
+  const readerRef = useRef<DocumentReaderHandle>(null);
+  const library = useLibrary();
+  const desktop = isDesktop();
   const topbarHidden = useAutoHide(paletteOpen || updateOpen);
 
-  // Mientras no haya documentos importados, el universo solo muestra el ejemplo.
-  const planets = showExample ? EXAMPLE_PLANETS : [];
+  const docPlanets = useMemo(() => documentPlanets(library.docs), [library.docs]);
+  // Con documentos, el universo los muestra; sin ellos, solo el ejemplo si lo pides.
+  const usingExample = docPlanets.length === 0 && showExample;
+  const planets = docPlanets.length > 0 ? docPlanets : usingExample ? EXAMPLE_PLANETS : [];
   const selected = planets.find((p) => p.id === selectedId) ?? null;
+  const readingDoc = reading ? library.docs.find((d) => d.id === reading.id) ?? null : null;
 
   useEffect(() => {
     let alive = true;
@@ -36,6 +50,56 @@ export function App() {
       alive = false;
     };
   }, []);
+
+  const openDocument = useCallback((id: number, goal: ReaderGoal | null = null) => {
+    setReading({ id, goal });
+    setSelectedId(null);
+    setView("reader");
+  }, []);
+
+  const openHit = useCallback(
+    (hit: SearchHit, query: string) =>
+      openDocument(hit.documentId, { page: hit.page ?? undefined, block: hit.block ?? undefined, query }),
+    [openDocument],
+  );
+
+  const pickFiles = useCallback(async () => {
+    if (!desktop) return;
+    const chosen = await openDialog({
+      multiple: true,
+      directory: false,
+      filters: [{ name: "PDF y Word", extensions: ["pdf", "docx"] }],
+    });
+    if (!chosen) return;
+    library.enqueue(Array.isArray(chosen) ? chosen : [chosen]);
+  }, [desktop, library]);
+
+  // Arrastrar archivos a la ventana.
+  useEffect(() => {
+    if (!desktop) return;
+    let stop: (() => void) | undefined;
+    let alive = true;
+    import("@tauri-apps/api/webview").then(({ getCurrentWebview }) =>
+      getCurrentWebview()
+        .onDragDropEvent((event) => {
+          const p = event.payload;
+          if (p.type === "enter") setDropping(p.paths.some(isSupported));
+          else if (p.type === "leave") setDropping(false);
+          else if (p.type === "drop") {
+            setDropping(false);
+            if (p.paths.length) library.enqueue(p.paths);
+          }
+        })
+        .then((unlisten) => {
+          if (alive) stop = unlisten;
+          else unlisten();
+        }),
+    );
+    return () => {
+      alive = false;
+      stop?.();
+    };
+  }, [desktop, library.enqueue]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const switchView = useCallback(() => setView((v) => (v === "universe" ? "reader" : "universe")), []);
   const closePanel = useCallback(() => setSelectedId(null), []);
@@ -51,29 +115,45 @@ export function App() {
       e.preventDefault();
       if (action === "palette") setPaletteOpen((open) => !open);
       if (action === "switchView") switchView();
+      if (action === "find") {
+        if (view === "reader" && readerRef.current) readerRef.current.focusFind();
+        else setPaletteOpen(true);
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [switchView]);
+  }, [switchView, view]);
 
-  const commands = useMemo<Command[]>(
-    () => [
+  const commands = useMemo<Command[]>(() => {
+    const list: Command[] = [
+      { id: "import", label: t("palette.importDocument"), disabled: !desktop, run: () => void pickFiles() },
       { id: "switch-view", label: t("palette.switchView"), hint: "Ctrl \\", run: switchView },
+      {
+        id: "library",
+        label: t("palette.openLibrary"),
+        run: () => {
+          setReading(null);
+          setView("reader");
+        },
+      },
       { id: "update", label: t("palette.update"), run: () => setUpdateOpen(true) },
-      showExample
-        ? { id: "example", label: t("palette.hideExample"), run: hideExample }
-        : {
-            id: "example",
-            label: t("palette.showExample"),
-            run: () => {
-              setShowExample(true);
-              setView("universe");
+    ];
+    if (docPlanets.length === 0) {
+      list.push(
+        showExample
+          ? { id: "example", label: t("palette.hideExample"), run: hideExample }
+          : {
+              id: "example",
+              label: t("palette.showExample"),
+              run: () => {
+                setShowExample(true);
+                setView("universe");
+              },
             },
-          },
-      { id: "import", label: t("palette.importDocument"), hint: t("palette.soon"), disabled: true, run: () => {} },
-    ],
-    [t, switchView, showExample, hideExample],
-  );
+      );
+    }
+    return list;
+  }, [t, desktop, pickFiles, switchView, showExample, hideExample, docPlanets.length]);
 
   return (
     <div className="shell">
@@ -88,16 +168,44 @@ export function App() {
         <div className="universe-screen">
           <UniverseView
             planets={planets}
-            isExample={showExample}
+            isExample={usingExample}
             selectedId={selected?.id ?? null}
             onSelect={setSelectedId}
             onShowExample={() => setShowExample(true)}
             onHideExample={hideExample}
+            canImport={desktop}
+            onImport={() => void pickFiles()}
           />
-          {selected && <PlanetPanel planet={selected} isExample={showExample} onClose={closePanel} />}
+          {selected && (
+            <PlanetPanel
+              planet={selected}
+              isExample={usingExample}
+              onClose={closePanel}
+              onRead={(id) => openDocument(id)}
+            />
+          )}
         </div>
+      ) : readingDoc ? (
+        <DocumentReader
+          key={readingDoc.id}
+          ref={readerRef}
+          doc={readingDoc}
+          goal={reading?.goal ?? null}
+          onBack={() => setReading(null)}
+        />
       ) : (
-        <ReaderPane info={info} loaded={loaded} />
+        <LibraryView
+          docs={library.docs}
+          loaded={library.loaded}
+          canImport={desktop}
+          info={loaded ? info : null}
+          onImport={() => void pickFiles()}
+          onOpen={(id) => openDocument(id)}
+          onDelete={(id) => {
+            if (reading?.id === id) setReading(null);
+            void library.remove(id);
+          }}
+        />
       )}
       {view === "universe" && loaded && (
         <p className="corner-status">
@@ -106,7 +214,27 @@ export function App() {
             : t("status.offline")}
         </p>
       )}
-      {paletteOpen && <CommandPalette commands={commands} onClose={() => setPaletteOpen(false)} />}
+      <ImportTray
+        items={library.imports}
+        onOpen={(id) => openDocument(id)}
+        onClose={library.clearFinished}
+      />
+      {dropping && (
+        <div className="drop-overlay" aria-hidden="true">
+          <div>
+            <p className="drop-title">{t("importTray.dropTitle")}</p>
+            <p>{t("importTray.dropBody")}</p>
+          </div>
+        </div>
+      )}
+      {paletteOpen && (
+        <CommandPalette
+          commands={commands}
+          onClose={() => setPaletteOpen(false)}
+          onSearch={desktop ? searchAll : undefined}
+          onOpenHit={openHit}
+        />
+      )}
       {updateOpen && <UpdateDialog onClose={() => setUpdateOpen(false)} />}
     </div>
   );

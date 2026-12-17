@@ -1,11 +1,20 @@
-/** Un planeta del universo: una materia con sus módulos (lunas). */
+import type { DocumentSummary } from "./backend";
+
+export type Hue = "violeta" | "turquesa" | "ambar" | "coral";
+
+/** Un planeta del universo: un documento (o una materia) con sus módulos como lunas. */
 export interface Planet {
   id: string;
   name: string;
   /** Color del planeta, de la paleta del universo. */
-  hue: "violeta" | "turquesa" | "ambar" | "coral";
+  hue: Hue;
   modules: string[];
+  /** Conceptos aprobados. Llegan con la IA en la fase 3. */
   concepts: number;
+  /** Tamaño relativo, de 0 a 30. */
+  weight: number;
+  /** El documento que representa, si no es de ejemplo. */
+  document?: DocumentSummary;
 }
 
 export interface PlacedPlanet extends Planet {
@@ -31,6 +40,7 @@ export const EXAMPLE_PLANETS: Planet[] = [
     hue: "violeta",
     modules: ["Modelo relacional", "SQL", "Normalización"],
     concepts: 18,
+    weight: 18,
   },
   {
     id: "redes",
@@ -38,6 +48,7 @@ export const EXAMPLE_PLANETS: Planet[] = [
     hue: "turquesa",
     modules: ["Modelo OSI", "TCP/IP", "Enrutamiento", "Seguridad"],
     concepts: 24,
+    weight: 24,
   },
   {
     id: "calculo",
@@ -45,6 +56,7 @@ export const EXAMPLE_PLANETS: Planet[] = [
     hue: "ambar",
     modules: ["Integral definida", "Sustitución", "Áreas y volúmenes"],
     concepts: 15,
+    weight: 15,
   },
   {
     id: "ingenieria-software",
@@ -52,8 +64,31 @@ export const EXAMPLE_PLANETS: Planet[] = [
     hue: "coral",
     modules: ["Requisitos", "Patrones de diseño"],
     concepts: 11,
+    weight: 11,
   },
 ];
+
+const HUES: Hue[] = ["violeta", "turquesa", "ambar", "coral"];
+
+/** Lunas que se dibujan como mucho alrededor de un planeta. */
+const MAX_MOONS = 6;
+
+/**
+ * Cada documento importado es un planeta. Su tamaño crece con la cantidad de
+ * palabras (con escala logarítmica, para que un libro no tape a unos apuntes)
+ * y sus lunas son las secciones de primer nivel.
+ */
+export function documentPlanets(docs: DocumentSummary[]): Planet[] {
+  return docs.map((doc) => ({
+    id: `doc-${doc.id}`,
+    name: doc.title,
+    hue: HUES[doc.id % HUES.length]!,
+    modules: doc.topSections.slice(0, MAX_MOONS),
+    concepts: 0,
+    weight: Math.round(Math.min(30, Math.max(4, (Math.log10(Math.max(doc.wordCount, 10)) - 2) * 10))),
+    document: doc,
+  }));
+}
 
 /**
  * Reparte los planetas en órbitas elípticas alrededor del centro. El tamaño
@@ -70,7 +105,7 @@ export function placePlanets(planets: Planet[]): PlacedPlanet[] {
     const angle = -Math.PI / 2.6 + i * ((2 * Math.PI) / n) * 1.07;
     const x = cx + orbitRx * Math.cos(angle);
     const y = cy + orbitRy * Math.sin(angle);
-    const r = 16 + Math.min(planet.concepts, 30) * 0.55;
+    const r = 16 + Math.min(planet.weight, 30) * 0.55;
     const moons = planet.modules.map((_, m) => {
       const a = (m / planet.modules.length) * 2 * Math.PI + i;
       const d = r + 12;

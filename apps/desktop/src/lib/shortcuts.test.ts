@@ -20,6 +20,10 @@ describe("shortcutFor", () => {
     expect(shortcutFor(key("º", { code: "Backslash" }))).toBe("switchView");
   });
 
+  it("Ctrl+F busca en el documento", () => {
+    expect(shortcutFor(key("f"))).toBe("find");
+  });
+
   it("sin Ctrl no hay atajo", () => {
     expect(shortcutFor(key("k", { ctrlKey: false }))).toBeNull();
   });

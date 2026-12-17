@@ -6,14 +6,18 @@ interface Props {
   planet: Planet;
   isExample: boolean;
   onClose: () => void;
+  onRead?: (documentId: number) => void;
 }
+
+const fmt = new Intl.NumberFormat("es-CO");
 
 const GUIDES = ["summary", "guide", "cards", "questions"] as const;
 
 /** Panel lateral con las guías de estudio de un planeta. */
-export function PlanetPanel({ planet, isExample, onClose }: Props) {
+export function PlanetPanel({ planet, isExample, onClose, onRead }: Props) {
   const { t } = useTranslation();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const doc = planet.document;
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -36,8 +40,14 @@ export function PlanetPanel({ planet, isExample, onClose }: Props) {
             {planet.name}
           </h2>
           <p className="panel-meta">
-            {t("panel.modules", { count: planet.modules.length })} ·{" "}
-            {t("panel.concepts", { count: planet.concepts })}
+            {doc
+              ? [
+                  doc.pageCount ? t("panel.pages", { count: doc.pageCount }) : null,
+                  t("panel.words", { words: fmt.format(doc.wordCount) }),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : `${t("panel.modules", { count: planet.modules.length })} · ${t("panel.concepts", { count: planet.concepts })}`}
           </p>
         </div>
         <button type="button" className="icon-button" aria-label={t("panel.close")} onClick={onClose}>
@@ -46,6 +56,14 @@ export function PlanetPanel({ planet, isExample, onClose }: Props) {
           </svg>
         </button>
       </header>
+
+      {doc && onRead && (
+        <section className="panel-section">
+          <button type="button" className="primary-button wide" onClick={() => onRead(doc.id)}>
+            {t("panel.read")}
+          </button>
+        </section>
+      )}
 
       <section className="panel-section" aria-labelledby="panel-guides">
         <h3 id="panel-guides">{t("panel.guidesTitle")}</h3>
@@ -60,15 +78,16 @@ export function PlanetPanel({ planet, isExample, onClose }: Props) {
           ))}
         </ul>
         <p id="panel-soon" className="panel-soon">
-          {t("panel.soon")}
+          {t(doc ? "panel.soonDocument" : "panel.soon")}
         </p>
       </section>
 
       <section className="panel-section" aria-labelledby="panel-moons">
-        <h3 id="panel-moons">{t("panel.modulesTitle")}</h3>
+        <h3 id="panel-moons">{t(doc ? "panel.sectionsTitle" : "panel.modulesTitle")}</h3>
+        {doc && planet.modules.length === 0 && <p className="panel-soon">{t("panel.noSections")}</p>}
         <ul className="moon-list">
-          {planet.modules.map((m) => (
-            <li key={m}>
+          {planet.modules.map((m, i) => (
+            <li key={`${i}-${m}`}>
               <span className="moon-dot" aria-hidden="true" />
               {m}
             </li>

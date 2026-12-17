@@ -26,3 +26,4 @@
 | 022 | La propuesta de conceptos siempre usa la gramática JSON del motor | prueba 5: 100 % válidas con gramática, 82 % sin ella | tomada |
 | 023 | Las fórmulas de las respuestas se dibujan con KaTeX (MIT) | el modelo escribe en LaTeX | propuesta |
 | 024 | Las posiciones del universo se calculan fuera de la interfaz (Web Worker) y se guardan | prueba 2: 6 a 7 s en un equipo lento y 3,5 s en el equipo de referencia, con la ventana congelada | tomada |
+| 025 | Los vectores van en la tarjeta cuando la hay, en el mismo equipo que el chat, y se calculan de a 16 fragmentos en segundo plano | prueba 1b: 150 fragmentos/s en tarjeta contra 2,2 en procesador; con chat al mismo tiempo el chat baja de 75 a 48 tok/s, que sigue siendo cómodo. En equipos sin tarjeta la importación tarda minutos y debe mostrar su avance | tomada |

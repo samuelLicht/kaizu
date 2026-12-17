@@ -1,0 +1,24 @@
+# 09 · Plan de implementación
+
+Fases cortas, cada una usable sola y sin fechas. Al final de cada fase: pruebas en verde, una versión que puedes abrir y tu visto bueno antes de seguir. Si se acaba el crédito diario, se pausa en el punto guardado y se sigue cuando se renueve.
+
+| Fase | Entrega | Usable para |
+|---|---|---|
+| 0 | Repo, CI en Windows, esqueleto Tauri, tokens y tipografía, pruebas de concepto 1 a 6 | ver la ventana con la identidad |
+| 1 | Biblioteca, importación con copia, lector PDF y DOCX, búsqueda por palabras | leer y buscar tus documentos sin IA |
+| 2 | Detección de equipo, descarga del modelo con permiso, motor, preguntas con citas | preguntar a tus documentos |
+| 3 | Propuesta y revisión de conceptos, universo Atlas abierto, vista 2D, enlace párrafo y estrella | ver y explorar tu mapa |
+| 4 | Tarjetas propuestas, repasos FSRS, brillo, vista de repaso | estudiar |
+| 5 | Estados, accesibilidad, rendimiento, instalador, demo web, README con capturas y video | publicar |
+| 6 | Solicitud de firma a SignPath Foundation, solo con tu permiso | quitar el aviso de Windows |
+
+## Repositorio y commits
+- Repositorio: samuelLicht/kaizu, público, con licencia MIT.
+- Conventional Commits, con tu correo noreply, sin rastros de IA en archivos, commits ni carpetas.
+- Push según tu regla de commits y push en tus repositorios.
+
+## CI (GitHub Actions)
+Formato y lint (Rust y TypeScript), pruebas del núcleo, pruebas de la interfaz y build de Windows en cada push. Las pruebas de IA usan un motor falso para no descargar modelos en CI.
+
+## Demo web
+La misma interfaz con un adaptador de datos de ejemplo (documentos de licencia abierta, conceptos y tarjetas precalculados), sin IA, publicada en GitHub Pages.

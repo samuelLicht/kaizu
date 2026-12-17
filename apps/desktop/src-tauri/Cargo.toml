@@ -1,0 +1,24 @@
+[package]
+name = "kaizu-desktop"
+description = "Kaizu, tus documentos convertidos en un mapa de conceptos para estudiar"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[lib]
+name = "kaizu_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+kaizu-core = { path = "../../../crates/kaizu-core" }
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+tauri = { version = "2.13", features = [] }
+tauri-plugin-single-instance = "2.5"
+tauri-plugin-log = "2"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }

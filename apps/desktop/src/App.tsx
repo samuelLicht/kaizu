@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CommandPalette, type Command } from "./components/CommandPalette";
 import { PlanetPanel } from "./components/PlanetPanel";
@@ -11,6 +11,8 @@ import { EXAMPLE_PLANETS } from "./lib/planets";
 import { shortcutFor } from "./lib/shortcuts";
 import { useAutoHide } from "./lib/useAutoHide";
 
+const UniverseBench = lazy(() => import("./poc/UniverseBench"));
+
 export function App() {
   const { t } = useTranslation();
   const [view, setView] = useState<View>("universe");
@@ -18,6 +20,7 @@ export function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
+  const [benchOpen, setBenchOpen] = useState(false);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [loaded, setLoaded] = useState(false);
   const topbarHidden = useAutoHide(paletteOpen || updateOpen);
@@ -60,6 +63,7 @@ export function App() {
     () => [
       { id: "switch-view", label: t("palette.switchView"), hint: "Ctrl \\", run: switchView },
       { id: "update", label: t("palette.update"), run: () => setUpdateOpen(true) },
+      { id: "bench", label: "Prueba: universo con 2.000 estrellas", run: () => setBenchOpen(true) },
       showExample
         ? { id: "example", label: t("palette.hideExample"), run: hideExample }
         : {
@@ -108,6 +112,11 @@ export function App() {
       )}
       {paletteOpen && <CommandPalette commands={commands} onClose={() => setPaletteOpen(false)} />}
       {updateOpen && <UpdateDialog onClose={() => setUpdateOpen(false)} />}
+      {benchOpen && (
+        <Suspense fallback={null}>
+          <UniverseBench onClose={() => setBenchOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

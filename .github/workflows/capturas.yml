@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   capturas:
@@ -36,3 +36,15 @@ jobs:
         with:
           name: capturas
           path: capturas
+      - name: Dejar las capturas en la rama capturas
+        run: |
+          mkdir -p /tmp/salida && cp capturas/*.png /tmp/salida/
+          git config user.name "Samuel Díaz"
+          git config user.email "170450380+samuelLicht@users.noreply.github.com"
+          git checkout --orphan capturas
+          git rm -rq --cached .
+          git clean -fdxq -e node_modules
+          cp /tmp/salida/*.png .
+          git add *.png
+          git commit -qm "docs: capturas de la demo"
+          git push -f origin HEAD:refs/heads/capturas

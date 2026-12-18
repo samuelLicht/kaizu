@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import type { Concept, SourceRef } from "../lib/concepts";
+import { recall } from "../lib/cards";
+import type { Card, Concept, SourceRef } from "../lib/concepts";
 import type { Hue } from "../lib/planets";
 
 interface Props {
@@ -9,7 +10,11 @@ interface Props {
   hue: Hue;
   /** Probabilidad de recordarlo hoy, de 0 a 1; null si no tiene tarjetas. */
   level?: number | null;
-  cardCount?: number;
+  cards?: Card[];
+  now?: Date;
+  onAddCard?: (front: string, back: string) => Promise<void>;
+  onUpdateCard?: (id: number, front: string, back: string) => Promise<void>;
+  onDeleteCard?: (id: number) => Promise<void>;
   onClose: () => void;
   onOpenPlanet: () => void;
   onRead: (source: SourceRef) => void;
@@ -23,7 +28,11 @@ export function ConceptPanel({
   planetName,
   hue,
   level = null,
-  cardCount = 0,
+  cards = [],
+  now = new Date(),
+  onAddCard,
+  onUpdateCard,
+  onDeleteCard,
   onClose,
   onOpenPlanet,
   onRead,
@@ -119,8 +128,18 @@ export function ConceptPanel({
       ) : (
         <section className="panel-section">
           <p className="concept-definition">{concept.summary || t("conceptPanel.noDefinition")}</p>
-          {cardCount > 0 && <p className="panel-note">{t("conceptPanel.cards", { count: cardCount })}</p>}
         </section>
+      )}
+
+      {(cards.length > 0 || onAddCard) && (
+        <CardSection
+          key={concept.id}
+          cards={cards}
+          now={now}
+          onAdd={onAddCard}
+          onUpdate={onUpdateCard}
+          onDelete={onDeleteCard}
+        />
       )}
 
       <section className="panel-section" aria-labelledby="concept-sources">
@@ -174,5 +193,139 @@ export function ConceptPanel({
         </section>
       )}
     </aside>
+  );
+}
+
+type CardDraft = { front: string; back: string };
+
+function CardSection({
+  cards,
+  now,
+  onAdd,
+  onUpdate,
+  onDelete,
+}: {
+  cards: Card[];
+  now: Date;
+  onAdd?: (front: string, back: string) => Promise<void>;
+  onUpdate?: (id: number, front: string, back: string) => Promise<void>;
+  onDelete?: (id: number) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [draft, setDraft] = useState<CardDraft>({ front: "", back: "" });
+  const [error, setError] = useState<string | null>(null);
+
+  function openEditor(card: Card | null) {
+    setError(null);
+    setDraft(card ? { front: card.front, back: card.back } : { front: "", back: "" });
+    setEditing(card ? card.id : null);
+    setAdding(!card);
+  }
+  function close() {
+    setAdding(false);
+    setEditing(null);
+    setError(null);
+  }
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    try {
+      if (editing !== null && onUpdate) await onUpdate(editing, draft.front, draft.back);
+      else if (onAdd) await onAdd(draft.front, draft.back);
+      close();
+    } catch (err) {
+      setError(String(err));
+    }
+  }
+
+  const form = (
+    <form className="concept-form card-form" onSubmit={save}>
+      <label>
+        <span>{t("cards.front")}</span>
+        <textarea
+          value={draft.front}
+          onChange={(e) => setDraft((d) => ({ ...d, front: e.target.value }))}
+          rows={2}
+          maxLength={300}
+          required
+        />
+      </label>
+      <label>
+        <span>{t("cards.back")}</span>
+        <textarea
+          value={draft.back}
+          onChange={(e) => setDraft((d) => ({ ...d, back: e.target.value }))}
+          rows={3}
+          maxLength={600}
+          required
+        />
+      </label>
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="button-row">
+        <button type="submit" className="primary-button">
+          {editing !== null ? t("conceptPanel.save") : t("cards.add")}
+        </button>
+        <button type="button" className="ghost-button" onClick={close}>
+          {t("conceptPanel.cancel")}
+        </button>
+      </div>
+    </form>
+  );
+
+  return (
+    <section className="panel-section" aria-labelledby="concept-cards">
+      <h3 id="concept-cards">{t("conceptPanel.cards", { count: cards.length })}</h3>
+      <ul className="card-list">
+        {cards.map((c) => {
+          const r = recall(c, now);
+          return (
+            <li key={c.id}>
+              {editing === c.id ? (
+                form
+              ) : (
+                <details className="card-peek">
+                  <summary>{c.front}</summary>
+                  <p>{c.back}</p>
+                  <p className="card-meta">
+                    {r === null ? t("conceptPanel.notStudied") : t("conceptPanel.level", { percent: Math.round(r * 100) })}
+                  </p>
+                  <div className="button-row">
+                    {onUpdate && (
+                      <button type="button" className="ghost-button" onClick={() => openEditor(c)}>
+                        {t("conceptPanel.edit")}
+                      </button>
+                    )}
+                    {onDelete && (
+                      <button
+                        type="button"
+                        className="ghost-button"
+                        onClick={() => void onDelete(c.id).catch((e: unknown) => setError(String(e)))}
+                      >
+                        {t("cards.delete")}
+                      </button>
+                    )}
+                  </div>
+                </details>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {adding ? form : onAdd && editing === null && (
+        <button type="button" className="secondary-button" onClick={() => openEditor(null)}>
+          {t("cards.addCard")}
+        </button>
+      )}
+      {error && !adding && editing === null && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
   );
 }

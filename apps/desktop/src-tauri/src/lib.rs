@@ -117,6 +117,14 @@ pub fn run() {
             ai::concepts::concept_update,
             ai::concepts::concept_delete,
             ai::concepts::part_summaries,
+            ai::concepts::cards_propose,
+            ai::concepts::card_proposal_approve,
+            ai::concepts::card_proposal_reject,
+            ai::concepts::card_create,
+            ai::concepts::card_update,
+            ai::concepts::card_delete,
+            ai::concepts::card_review,
+            ai::concepts::reviews_since,
         ])
         .build(tauri::generate_context!())
         .expect("no se pudo iniciar Kaizu")

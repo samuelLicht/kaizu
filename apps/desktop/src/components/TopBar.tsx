@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-export type View = "universe" | "reader" | "ask";
+export type View = "universe" | "reader" | "review" | "ask";
 
 interface Props {
   hidden: boolean;
@@ -8,9 +8,11 @@ interface Props {
   onChangeView: (view: View) => void;
   onOpenPalette: () => void;
   onOpenUpdate: () => void;
+  /** Tarjetas que tocan hoy, para el globo de Repasar. */
+  dueCount?: number;
 }
 
-export function TopBar({ hidden, view, onChangeView, onOpenPalette, onOpenUpdate }: Props) {
+export function TopBar({ hidden, view, onChangeView, onOpenPalette, onOpenUpdate, dueCount = 0 }: Props) {
   const { t } = useTranslation();
   return (
     <header className="topbar" data-hidden={hidden}>
@@ -21,7 +23,7 @@ export function TopBar({ hidden, view, onChangeView, onOpenPalette, onOpenUpdate
         </span>
       </div>
       <nav className="view-tabs" aria-label={t("topbar.views")}>
-        {(["universe", "reader", "ask"] as const).map((v) => (
+        {(["universe", "reader", "review", "ask"] as const).map((v) => (
           <button
             key={v}
             type="button"
@@ -30,6 +32,12 @@ export function TopBar({ hidden, view, onChangeView, onOpenPalette, onOpenUpdate
             onClick={() => onChangeView(v)}
           >
             {t(`topbar.${v}`)}
+            {v === "review" && dueCount > 0 && (
+              <span className="tab-badge">
+                <span aria-hidden="true">{dueCount > 99 ? "99+" : dueCount}</span>
+                <span className="visually-hidden">{t("topbar.dueLabel", { count: dueCount })}</span>
+              </span>
+            )}
           </button>
         ))}
       </nav>

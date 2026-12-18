@@ -2519,3 +2519,360 @@ mark {
     justify-content: start;
   }
 }
+
+/* ---------- Tarjetas y repaso ---------- */
+
+.tab-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: var(--s-2);
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--u-accent);
+  color: var(--u-bg);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 1px;
+}
+
+.scope-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-5);
+  font-size: var(--fs-14);
+  color: var(--r-text-2);
+}
+
+.scope-select select {
+  height: 34px;
+  max-width: 40ch;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--r-border);
+  border-radius: var(--radius-s);
+  background: var(--r-surface);
+  color: var(--r-text);
+  font: inherit;
+}
+
+.scope-select select:focus-visible {
+  outline: 2px solid var(--r-accent);
+  outline-offset: 2px;
+}
+
+.study-start {
+  height: 44px;
+  padding: 0 var(--s-5);
+  font-size: var(--fs-16);
+}
+
+.study-inner {
+  max-width: 64ch;
+}
+
+.study-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 var(--s-3);
+}
+
+.study-inner .study-top > .ghost-button {
+  margin-left: calc(-1 * var(--s-3));
+}
+
+.study-count {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--r-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.flashcard {
+  margin: var(--s-6) 0 var(--s-5);
+  padding: var(--s-6);
+  border: 1px solid var(--r-border);
+  border-radius: var(--radius-m);
+  background: var(--r-surface);
+}
+
+.flashcard .kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-4);
+}
+
+.new-tag {
+  margin-left: var(--s-1);
+  padding: 1px var(--s-2);
+  border: 1px solid var(--r-border);
+  border-radius: 999px;
+  font-size: var(--fs-12);
+  color: var(--r-text-2);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.review-inner .flash-front,
+.flash-front {
+  margin: 0 0 var(--s-5);
+  font-family: var(--font-serif);
+  font-size: var(--fs-28);
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.flash-front:focus {
+  outline: none;
+}
+
+.flash-back {
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--r-border);
+  font-size: var(--fs-18);
+  line-height: var(--lh-read);
+  animation: flash-in var(--t-base) var(--ease-out);
+}
+
+.flash-back:focus {
+  outline: none;
+}
+
+.flash-back p {
+  margin: 0;
+}
+
+@keyframes flash-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.reveal-button {
+  gap: var(--s-3);
+  height: 44px;
+  padding: 0 var(--s-5);
+}
+
+.reveal-button kbd {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.rate-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.rate-button {
+  --rate: var(--r-accent);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--s-3) var(--s-2);
+  border: 1px solid var(--r-border);
+  border-top: 3px solid var(--rate);
+  border-radius: var(--radius-s);
+  background: var(--r-surface);
+  color: var(--r-text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.rate-button[data-rating="1"] {
+  --rate: var(--danger);
+}
+.rate-button[data-rating="2"] {
+  --rate: var(--warning);
+}
+.rate-button[data-rating="3"] {
+  --rate: var(--success);
+}
+.rate-button[data-rating="4"] {
+  --rate: var(--r-accent);
+}
+
+.rate-button:hover {
+  background: var(--r-highlight);
+}
+
+.rate-button:active {
+  transform: translateY(1px);
+}
+
+.rate-button:focus-visible {
+  outline: 2px solid var(--r-accent);
+  outline-offset: 2px;
+}
+
+.rate-button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.rate-name {
+  font-weight: 600;
+  font-size: var(--fs-16);
+}
+
+.rate-when {
+  font-size: var(--fs-14);
+  color: var(--r-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rate-button kbd {
+  margin-top: var(--s-1);
+  font-size: var(--fs-12);
+}
+
+.study-hint {
+  margin-top: var(--s-4);
+}
+
+.tally {
+  display: flex;
+  gap: var(--s-5);
+  margin: var(--s-4) 0 var(--s-5);
+  padding: 0;
+  list-style: none;
+}
+
+.tally li {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-14);
+  color: var(--r-text-2);
+}
+
+.tally-n {
+  font-size: var(--fs-28);
+  font-weight: 600;
+  color: var(--r-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.fading-list,
+.card-list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fading-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--r-border);
+}
+
+.fading-level {
+  flex: none;
+  font-size: var(--fs-14);
+  color: var(--warning);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-peek {
+  border: 1px solid var(--r-border);
+  border-radius: var(--radius-s);
+  background: var(--r-surface);
+}
+
+.card-peek summary {
+  padding: var(--s-3) var(--s-4);
+  cursor: pointer;
+  font-weight: 500;
+  line-height: var(--lh-ui);
+  list-style-position: inside;
+}
+
+.card-peek summary:focus-visible {
+  outline: 2px solid var(--r-accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-s);
+}
+
+.card-peek[open] summary {
+  border-bottom: 1px solid var(--r-border);
+}
+
+.card-peek > p,
+.card-peek > .button-row {
+  margin: 0;
+  padding: var(--s-3) var(--s-4) 0;
+}
+
+.card-peek > :last-child {
+  padding-bottom: var(--s-3);
+}
+
+.card-meta {
+  font-size: var(--fs-14);
+  color: var(--r-text-2);
+}
+
+.planet-panel .card-list {
+  margin-bottom: var(--s-3);
+}
+
+.card-form {
+  margin-bottom: var(--s-3);
+}
+
+.field-label {
+  margin-top: var(--s-2);
+  font-size: var(--fs-12);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--r-text-2);
+}
+
+.review-chapter-head h2 .star-glyph {
+  margin-right: var(--s-2);
+}
+
+.practice-row {
+  margin-top: var(--s-2);
+}
+
+.practice-end {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+}
+
+.practice-score {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-28);
+}
+
+@media (max-width: 720px) {
+  .rate-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flashcard {
+    padding: var(--s-5);
+  }
+  .flash-front,
+  .review-inner .flash-front {
+    font-size: var(--fs-22);
+  }
+}

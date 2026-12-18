@@ -2,6 +2,7 @@
 
 pub mod ai;
 pub mod ask;
+pub mod cards;
 pub mod chunk;
 pub mod concepts;
 pub mod db;

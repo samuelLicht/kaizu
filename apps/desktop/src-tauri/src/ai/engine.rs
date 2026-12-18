@@ -408,5 +408,38 @@ mod tests {
         let out = concepts::validate(&raw, &part, 4).expect("salida válida");
         assert!(!out.concepts.is_empty());
         assert!(!out.summary.is_empty());
+
+        // Tarjetas para los conceptos propuestos.
+        use kaizu_core::cards::{self, Target};
+        let batch: Vec<Target> = out
+            .concepts
+            .iter()
+            .take(cards::MAX_CONCEPTS_PER_BATCH)
+            .enumerate()
+            .map(|(i, c)| Target {
+                n: i + 1,
+                concept_id: i as i64 + 1,
+                name: c.name.clone(),
+                summary: c.summary.clone(),
+                support: part
+                    .fragments
+                    .iter()
+                    .filter(|f| c.chunk_ids.contains(&f.chunk_id))
+                    .map(|f| f.text.clone())
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            })
+            .collect();
+        let raw = chat_json(
+            &engines.chat,
+            &cards::system_prompt(),
+            &cards::user_prompt("Redes", &batch),
+            &cards::schema(&batch),
+            1600,
+        )
+        .unwrap();
+        println!("tarjetas: {raw}");
+        let proposed = cards::validate(&raw, &batch).expect("salida válida");
+        assert!(!proposed.is_empty());
     }
 }

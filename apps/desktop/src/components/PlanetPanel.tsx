@@ -26,6 +26,17 @@ interface Props {
     onReview: () => void;
     onOpenGuide: (kind: GuideKind) => void;
     onSetupAi: () => void;
+    /** Tarjetas de repaso del documento. */
+    cards?: {
+      count: number;
+      due: number;
+      pending: number;
+      job: ConceptJob | undefined;
+      onPropose: () => void;
+      onPause: () => void;
+      onReviewProposals: () => void;
+      onStudy: () => void;
+    };
   };
 }
 
@@ -183,6 +194,8 @@ export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk, ai }: P
         </section>
       )}
 
+      {doc && ai?.cards && ai.ready !== false && ai.concepts.length > 0 && <CardsBox cards={ai.cards} ready={ai.ready} />}
+
       <section className="panel-section" aria-labelledby="panel-guides">
         <h3 id="panel-guides">{t("panel.guidesTitle")}</h3>
         <ul className="guide-list">
@@ -227,5 +240,78 @@ export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk, ai }: P
         </ul>
       </section>
     </aside>
+  );
+}
+
+function CardsBox({ cards, ready }: { cards: NonNullable<NonNullable<Props["ai"]>["cards"]>; ready: boolean | null }) {
+  const { t } = useTranslation();
+  const job = cards.job;
+  const working = job?.status === "running" || job?.status === "queued";
+  const paused = job?.status === "failed" && job.error === PAUSED;
+  const failed = job?.status === "failed" && !paused;
+  const progress = job && job.totalParts > 0 ? job.nextPart / job.totalParts : 0;
+
+  return (
+    <section className="panel-section concepts-box" aria-labelledby="panel-cards">
+      <h3 id="panel-cards">{t("cards.title")}</h3>
+      {cards.count > 0 && (
+        <p className="panel-note">
+          {[t("conceptPanel.cards", { count: cards.count }), cards.due > 0 ? t("cards.due", { count: cards.due }) : t("cards.upToDate")].join(" · ")}
+        </p>
+      )}
+      {cards.count === 0 && !job && <p className="panel-note">{t("cards.intro")}</p>}
+      {working && job && (
+        <div className="concepts-progress" aria-live="polite">
+          <p className="panel-note">
+            {job.totalParts > 0
+              ? t("cards.writing", { part: Math.min(job.nextPart + 1, job.totalParts), total: job.totalParts })
+              : t("concepts.starting")}
+          </p>
+          <div
+            className="concept-bar"
+            role="progressbar"
+            aria-label={t("cards.progressLabel")}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress * 100)}
+          >
+            <span style={{ width: `${Math.max(3, progress * 100)}%` }} />
+          </div>
+        </div>
+      )}
+      {paused && job && <p className="panel-note">{t("cards.paused", { part: job.nextPart, total: job.totalParts })}</p>}
+      {failed && job && (
+        <p className="error-text" role="alert">
+          {t("cards.failed", { error: job.error })}
+        </p>
+      )}
+      {job?.status === "done" && job.error && <p className="panel-note">{job.error}.</p>}
+      <div className="button-row">
+        {cards.due > 0 && (
+          <button type="button" className="primary-button" onClick={cards.onStudy}>
+            {t("cards.study", { count: cards.due })}
+          </button>
+        )}
+        {cards.pending > 0 && (
+          <button type="button" className={cards.due > 0 ? "secondary-button" : "primary-button"} onClick={cards.onReviewProposals}>
+            {t("cards.reviewProposals", { count: cards.pending })}
+          </button>
+        )}
+        {working ? (
+          <button type="button" className="ghost-button" onClick={cards.onPause}>
+            {t("concepts.pause")}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={cards.due > 0 || cards.pending > 0 ? "ghost-button" : "primary-button"}
+            onClick={cards.onPropose}
+            disabled={ready === null}
+          >
+            {paused || failed ? t("cards.resume") : cards.count > 0 ? t("cards.more") : t("cards.propose")}
+          </button>
+        )}
+      </div>
+    </section>
   );
 }

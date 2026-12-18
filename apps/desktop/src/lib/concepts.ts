@@ -40,11 +40,45 @@ export interface ConceptJob {
   error: string | null;
 }
 
+/** Estado FSRS de una tarjeta, con los nombres de ts-fsrs. */
+export interface Schedule {
+  state: number;
+  due: string;
+  stability: number;
+  difficulty: number;
+  elapsedDays: number;
+  scheduledDays: number;
+  learningSteps: number;
+  reps: number;
+  lapses: number;
+  lastReview: string | null;
+}
+
+export interface Card extends Schedule {
+  id: number;
+  conceptId: number;
+  documentId: number;
+  front: string;
+  back: string;
+}
+
+export interface CardProposal {
+  id: number;
+  documentId: number;
+  conceptId: number;
+  conceptName: string;
+  front: string;
+  back: string;
+}
+
 export interface ConceptsState {
   jobs: ConceptJob[];
   working: boolean;
   proposals: Proposal[];
   concepts: Concept[];
+  cardJobs: ConceptJob[];
+  cardProposals: CardProposal[];
+  cards: Card[];
 }
 
 export interface PartSummary {
@@ -57,7 +91,15 @@ export interface PartSummary {
 
 export const PAUSED = "cancelado";
 
-export const EMPTY_CONCEPTS: ConceptsState = { jobs: [], working: false, proposals: [], concepts: [] };
+export const EMPTY_CONCEPTS: ConceptsState = {
+  jobs: [],
+  working: false,
+  proposals: [],
+  concepts: [],
+  cardJobs: [],
+  cardProposals: [],
+  cards: [],
+};
 
 export const conceptsState = () => invoke<ConceptsState>("concepts_state");
 export const conceptsPropose = (documentId: number) => invoke<void>("concepts_propose", { documentId });
@@ -70,14 +112,29 @@ export const conceptUpdate = (id: number, name: string, summary: string) =>
 export const conceptDelete = (id: number) => invoke<void>("concept_delete", { id });
 export const partSummaries = (documentId: number) => invoke<PartSummary[]>("part_summaries", { documentId });
 
+export const cardsPropose = (documentId: number) => invoke<void>("cards_propose", { documentId });
+export const cardProposalApprove = (id: number, front: string, back: string) =>
+  invoke<number>("card_proposal_approve", { id, front, back, now: new Date().toISOString() });
+export const cardProposalReject = (id: number) => invoke<void>("card_proposal_reject", { id });
+export const cardCreate = (conceptId: number, front: string, back: string) =>
+  invoke<number>("card_create", { conceptId, front, back, now: new Date().toISOString() });
+export const cardUpdate = (id: number, front: string, back: string) => invoke<void>("card_update", { id, front, back });
+export const cardDelete = (id: number) => invoke<void>("card_delete", { id });
+export const cardReview = (id: number, rating: number, next: Schedule, reviewedAt: string) =>
+  invoke<void>("card_review", { id, rating, next, reviewedAt });
+
 /** Estado de conceptos de toda la biblioteca, al día con los avisos del núcleo. */
-export function useConcepts(): ConceptsState & { refresh: () => void } {
+export function useConcepts(): ConceptsState & { refresh: () => void; patchCard: (id: number, next: Schedule) => void } {
   const [state, setState] = useState<ConceptsState>(EMPTY_CONCEPTS);
   const refresh = useCallback(() => {
     if (!isDesktop()) return;
     conceptsState()
       .then(setState)
       .catch(() => undefined);
+  }, []);
+  /** Cambia una tarjeta en memoria tras un repaso, sin volver a pedir todo. */
+  const patchCard = useCallback((id: number, next: Schedule) => {
+    setState((s) => ({ ...s, cards: s.cards.map((c) => (c.id === id ? { ...c, ...next } : c)) }));
   }, []);
 
   useEffect(() => {
@@ -95,7 +152,7 @@ export function useConcepts(): ConceptsState & { refresh: () => void } {
     };
   }, [refresh]);
 
-  return { ...state, refresh };
+  return { ...state, refresh, patchCard };
 }
 
 /** Agrupa por capítulo, en el orden en que llegan. */

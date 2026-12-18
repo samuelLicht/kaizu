@@ -4,18 +4,28 @@ import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { AskView, type AskEntry } from "./components/AskView";
 import { CommandPalette, type Command } from "./components/CommandPalette";
 import { ConceptPanel } from "./components/ConceptPanel";
+import { CardReview } from "./components/CardReview";
 import { ConceptReview } from "./components/ConceptReview";
 import { DocumentReader, type DocumentReaderHandle, type ReaderGoal } from "./components/DocumentReader";
 import { ImportTray } from "./components/ImportTray";
 import { LibraryView } from "./components/LibraryView";
 import { PlanetPanel, type GuideKind } from "./components/PlanetPanel";
+import { ReviewView } from "./components/ReviewView";
 import { StudyGuide, type GuideMode } from "./components/StudyGuide";
 import { TopBar, type View } from "./components/TopBar";
 import { UniverseView } from "./components/UniverseView";
 import { UpdateDialog } from "./components/UpdateDialog";
 import { isDesktop, loadAppInfo, searchDocuments, type AppInfo, type SearchHit } from "./lib/backend";
 import { aiStatus, onAiChange, type Source } from "./lib/ai";
+import { answer, conceptLevel, dueQueue, type Answer } from "./lib/cards";
 import {
+  cardCreate,
+  cardDelete,
+  cardProposalApprove,
+  cardProposalReject,
+  cardReview,
+  cardUpdate,
+  cardsPropose,
   conceptDelete,
   conceptUpdate,
   conceptsPause,
@@ -23,6 +33,7 @@ import {
   proposalApprove,
   proposalReject,
   useConcepts,
+  type Card,
   type Concept,
   type SourceRef,
 } from "./lib/concepts";
@@ -46,7 +57,9 @@ export function App() {
     null,
   );
   const [selectedStar, setSelectedStar] = useState<number | null>(null);
-  const [study, setStudy] = useState<{ docId: number; kind: "review" | GuideMode } | null>(null);
+  const [study, setStudy] = useState<{ docId: number; kind: "review" | "cardReview" | GuideMode } | null>(null);
+  const [studyScope, setStudyScope] = useState<number | null>(null);
+  const [now, setNow] = useState(() => new Date());
   const [aiReady, setAiReady] = useState<boolean | null>(null);
   const [conceptError, setConceptError] = useState<string | null>(null);
   const [dropping, setDropping] = useState(false);
@@ -76,12 +89,37 @@ export function App() {
     }
     return map;
   }, [concepts.concepts]);
+  const cardsByConcept = useMemo(() => {
+    const map = new Map<number, Card[]>();
+    for (const c of concepts.cards) {
+      const list = map.get(c.conceptId) ?? [];
+      list.push(c);
+      map.set(c.conceptId, list);
+    }
+    return map;
+  }, [concepts.cards]);
+  const cardsByDoc = useMemo(() => {
+    const map = new Map<number, Card[]>();
+    for (const c of concepts.cards) {
+      const list = map.get(c.documentId) ?? [];
+      list.push(c);
+      map.set(c.documentId, list);
+    }
+    return map;
+  }, [concepts.cards]);
+  // El brillo de cada estrella: qué tanto recuerdas sus tarjetas hoy.
+  const levels = useMemo(() => {
+    const map = new Map<number, number | null>();
+    for (const [id, list] of cardsByConcept) map.set(id, conceptLevel(list, now));
+    return map;
+  }, [cardsByConcept, now]);
   const starMap = useMemo(() => {
     const map = new Map<string, { id: number; name: string; level: number | null }[]>();
     for (const [docId, list] of conceptsByDoc)
-      map.set(`doc-${docId}`, list.map((c) => ({ id: c.id, name: c.name, level: null })));
+      map.set(`doc-${docId}`, list.map((c) => ({ id: c.id, name: c.name, level: levels.get(c.id) ?? null })));
     return map;
-  }, [conceptsByDoc]);
+  }, [conceptsByDoc, levels]);
+  const dueCount = useMemo(() => dueQueue(concepts.cards, now).length, [concepts.cards, now]);
   const star = selectedStar !== null ? concepts.concepts.find((c) => c.id === selectedStar) ?? null : null;
   const starPlanet = star ? planets.find((p) => p.id === `doc-${star.documentId}`) ?? null : null;
 
@@ -104,6 +142,12 @@ export function App() {
       stop?.();
     };
   }, [desktop]);
+
+  // La hora avanza para que lo vencido y el brillo se pongan al día solos.
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -214,6 +258,32 @@ export function App() {
       .then(concepts.refresh)
       .catch((e: unknown) => setConceptError(String(e)));
   }, [concepts.refresh]);
+  const proposeCards = useCallback(
+    (documentId: number) => {
+      setConceptError(null);
+      cardsPropose(documentId)
+        .then(concepts.refresh)
+        .catch((e: unknown) => setConceptError(String(e)));
+    },
+    [concepts.refresh],
+  );
+  const studyDocCards = useCallback((documentId: number | null) => {
+    setStudy(null);
+    setSelectedId(null);
+    setSelectedStar(null);
+    setStudyScope(documentId);
+    setView("review");
+  }, []);
+  const answerCard = useCallback(
+    async (card: Card, rating: Answer) => {
+      const at = new Date();
+      const next = answer(card, rating, at);
+      await cardReview(card.id, rating, next, at.toISOString());
+      concepts.patchCard(card.id, next);
+      setNow(at);
+    },
+    [concepts.patchCard], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const hideExample = useCallback(() => {
     setShowExample(false);
     setSelectedId(null);
@@ -247,6 +317,7 @@ export function App() {
           setView("reader");
         },
       },
+      { id: "review", label: t("palette.review"), disabled: !desktop, run: () => studyDocCards(null) },
       { id: "ask", label: t("palette.ask"), disabled: !desktop, run: () => askAbout(null) },
       { id: "update", label: t("palette.update"), run: () => setUpdateOpen(true) },
     ];
@@ -265,15 +336,18 @@ export function App() {
       );
     }
     return list;
-  }, [t, desktop, pickFiles, switchView, askAbout, showExample, hideExample, docPlanets.length]);
+  }, [t, desktop, pickFiles, switchView, askAbout, studyDocCards, showExample, hideExample, docPlanets.length]);
 
   function planetAi(documentId: number) {
     const list = conceptsByDoc.get(documentId) ?? [];
     const job = concepts.jobs.find((j) => j.documentId === documentId);
     const pending = concepts.proposals.filter((p) => p.documentId === documentId).length;
+    const docCards = cardsByDoc.get(documentId) ?? [];
     const available: Partial<Record<GuideKind, boolean>> = {
       summary: Boolean(job && (job.nextPart > 0 || job.status === "done")),
       guide: list.length > 0,
+      cards: docCards.length > 0,
+      questions: docCards.length > 0,
     };
     return {
       ready: aiReady,
@@ -285,10 +359,18 @@ export function App() {
       onPropose: () => propose(documentId),
       onPause: () => void conceptsPause(documentId).then(concepts.refresh),
       onReview: () => setStudy({ docId: documentId, kind: "review" }),
-      onOpenGuide: (kind: GuideKind) => {
-        if (kind === "summary" || kind === "guide") setStudy({ docId: documentId, kind });
-      },
+      onOpenGuide: (kind: GuideKind) => setStudy({ docId: documentId, kind }),
       onSetupAi: () => askAbout(documentId),
+      cards: {
+        count: docCards.length,
+        due: dueQueue(docCards, now).length,
+        pending: concepts.cardProposals.filter((p) => p.documentId === documentId).length,
+        job: concepts.cardJobs.find((j) => j.documentId === documentId),
+        onPropose: () => proposeCards(documentId),
+        onPause: () => void conceptsPause(documentId).then(concepts.refresh),
+        onReviewProposals: () => setStudy({ docId: documentId, kind: "cardReview" }),
+        onStudy: () => studyDocCards(documentId),
+      },
     };
   }
 
@@ -300,6 +382,7 @@ export function App() {
         onChangeView={changeView}
         onOpenPalette={() => setPaletteOpen(true)}
         onOpenUpdate={() => setUpdateOpen(true)}
+        dueCount={desktop ? dueCount : 0}
       />
       {view === "universe" && study && studyDoc ? (
         study.kind === "review" ? (
@@ -312,11 +395,22 @@ export function App() {
             onOpenPage={(page) => openDocument(studyDoc.id, { page }, "study")}
             onBack={() => setStudy(null)}
           />
+        ) : study.kind === "cardReview" ? (
+          <CardReview
+            doc={studyDoc}
+            proposals={concepts.cardProposals.filter((p) => p.documentId === studyDoc.id)}
+            job={concepts.cardJobs.find((j) => j.documentId === studyDoc.id)}
+            onApprove={(id, front, back) => cardProposalApprove(id, front, back).then(concepts.refresh)}
+            onReject={(id) => cardProposalReject(id).then(concepts.refresh)}
+            onBack={() => setStudy(null)}
+          />
         ) : (
           <StudyGuide
             doc={studyDoc}
             mode={study.kind}
             concepts={conceptsByDoc.get(studyDoc.id) ?? []}
+            cards={cardsByDoc.get(studyDoc.id) ?? []}
+            onReview={() => studyDocCards(studyDoc.id)}
             onMode={(kind) => setStudy({ docId: studyDoc.id, kind })}
             onOpenPage={(goal) => openDocument(studyDoc.id, goal, "study")}
             onOpenStar={showStar}
@@ -355,6 +449,12 @@ export function App() {
               hue={starPlanet.hue}
               onClose={closeStar}
               onOpenPlanet={() => selectPlanet(starPlanet.id)}
+              level={levels.get(star.id) ?? null}
+              cards={cardsByConcept.get(star.id) ?? []}
+              now={now}
+              onAddCard={(front, back) => cardCreate(star.id, front, back).then(concepts.refresh)}
+              onUpdateCard={(id, front, back) => cardUpdate(id, front, back).then(concepts.refresh)}
+              onDeleteCard={(id) => cardDelete(id).then(concepts.refresh)}
               onRead={(s) => readSource(star, s)}
               onUpdate={(name, summary) => conceptUpdate(star.id, name, summary).then(concepts.refresh)}
               onDelete={() =>
@@ -366,6 +466,22 @@ export function App() {
             />
           )}
         </div>
+      ) : view === "review" ? (
+        <ReviewView
+          cards={concepts.cards}
+          concepts={concepts.concepts}
+          docs={library.docs}
+          proposals={concepts.cardProposals}
+          scope={studyScope}
+          onScope={setStudyScope}
+          now={now}
+          onAnswer={answerCard}
+          onOpenStar={showStar}
+          onReviewProposals={(docId) => {
+            setStudy({ docId, kind: "cardReview" });
+            setView("universe");
+          }}
+        />
       ) : view === "ask" ? (
         <AskView
           docs={library.docs}

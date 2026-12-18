@@ -45,7 +45,9 @@ flowchart LR
 | proposals | conceptos y tarjetas propuestos por la IA, pendientes de tu aprobación |
 | concept_jobs | lectura de cada documento por partes: estado, parte siguiente y total |
 | part_summaries | resumen de cada parte, para la guía Resumen |
-| cards / reviews | flashcards y su historial FSRS |
+| cards | flashcards: pregunta, respuesta y estado FSRS (vence, estabilidad, dificultad, pasos, repasos, olvidos) |
+| reviews | cada repaso con su nota, el estado de antes y el intervalo dado |
+| card_jobs | escritura de tarjetas de cada documento por tandas |
 | layout | posición guardada de cada cuerpo del universo |
 | jobs | trabajos de IA, su estado y su error |
 | settings, schema_migrations | ajustes y versión del esquema |

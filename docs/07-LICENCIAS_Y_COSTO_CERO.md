@@ -11,8 +11,7 @@ Comprobado el 17 de diciembre de 2026 en npm, crates.io y los archivos de licenc
 | d3-force-3d | MIT | [V] |
 | PDF.js (pdfjs-dist) | Apache-2.0 | [V] |
 | i18next | MIT | [V] |
-| ts-fsrs | MIT | [V] |
-| fsrs (Rust) | BSD-3-Clause | [V] |
+| ts-fsrs 5.4.2 | MIT | [V] |
 | rusqlite | MIT | [V] |
 | quick-xml, zip (DOCX) | MIT | [V] |
 | llama.cpp | MIT | [V] |

@@ -1,8 +1,10 @@
-//! Propuesta de conceptos en segundo plano (fase 3): un documento a la vez,
-//! parte por parte, guardando el avance para seguir si se cierra Kaizu.
+//! Propuestas en segundo plano: conceptos (fase 3) y tarjetas (fase 4).
+//! Un documento a la vez, parte por parte, guardando el avance para seguir
+//! si se cierra Kaizu.
 
 use std::sync::atomic::Ordering;
 
+use kaizu_core::cards::{self, CardProposalView, CardView, Schedule};
 use kaizu_core::concepts::{self, ConceptView, Job, PartSummary, ProposalView};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -12,6 +14,30 @@ use crate::AppState;
 
 /// Tokens de salida por parte: resumen y hasta seis conceptos.
 const MAX_TOKENS: u32 = 1_400;
+/// Tokens de salida por tanda de tarjetas: hasta doce preguntas cortas.
+const CARD_TOKENS: u32 = 1_600;
+
+#[derive(Clone, Copy)]
+enum Kind {
+    Concepts,
+    Cards,
+}
+
+fn mark(
+    db: &kaizu_core::db::Connection,
+    kind: Kind,
+    doc: i64,
+    status: &str,
+    next: i64,
+    total: i64,
+    error: Option<&str>,
+) -> Result<(), String> {
+    match kind {
+        Kind::Concepts => concepts::mark_job(db, doc, status, next, total, error),
+        Kind::Cards => cards::mark_job(db, doc, status, next, total, error),
+    }
+    .map_err(|e| e.to_string())
+}
 
 fn lock_err<T>(_: T) -> String {
     "la base quedó bloqueada".into()
@@ -27,20 +53,30 @@ pub fn kick(app: &AppHandle) {
     std::thread::spawn(move || {
         let state = app.state::<AppState>();
         loop {
-            let job = state
-                .db
-                .lock()
-                .ok()
-                .and_then(|db| concepts::next_job(&db).ok().flatten());
-            let Some(job) = job else { break };
-            if let Err(e) = run_job(&app, &job) {
+            // Primero los conceptos: las tarjetas salen de ellos.
+            let next = state.db.lock().ok().and_then(|db| {
+                if let Some(j) = concepts::next_job(&db).ok().flatten() {
+                    return Some((Kind::Concepts, j));
+                }
+                cards::next_job(&db)
+                    .ok()
+                    .flatten()
+                    .map(|j| (Kind::Cards, j))
+            });
+            let Some((kind, job)) = next else { break };
+            let result = match kind {
+                Kind::Concepts => run_job(&app, &job),
+                Kind::Cards => run_card_job(&app, &job),
+            };
+            if let Err(e) = result {
                 log::warn!(
-                    "no pude proponer conceptos del documento {}: {e}",
+                    "no pude terminar la propuesta del documento {}: {e}",
                     job.document_id
                 );
                 if let Ok(db) = state.db.lock() {
-                    let _ = concepts::mark_job(
+                    let _ = mark(
                         &db,
+                        kind,
                         job.document_id,
                         "failed",
                         job.next_part,
@@ -138,6 +174,81 @@ fn run_job(app: &AppHandle, job: &Job) -> Result<(), String> {
     Ok(())
 }
 
+fn run_card_job(app: &AppHandle, job: &Job) -> Result<(), String> {
+    let state = app.state::<AppState>();
+    let ai = &state.ai;
+    let doc = job.document_id;
+    let (title, batches) = {
+        let db = state.db.lock().map_err(lock_err)?;
+        let title: String = db
+            .query_row("SELECT title FROM documents WHERE id = ?1", [doc], |r| {
+                r.get(0)
+            })
+            .map_err(|_| "ese documento ya no existe".to_string())?;
+        let batches = cards::batches(&db, doc, concepts::budget_chars(ai.plan.context))
+            .map_err(|e| e.to_string())?;
+        (title, batches)
+    };
+    // Si se pausó a medias, lo que ya tiene propuestas no vuelve a la lista:
+    // el avance se cuenta sobre lo que falta.
+    let done = job.next_part.max(0);
+    let total = done + batches.len() as i64;
+    {
+        let db = state.db.lock().map_err(lock_err)?;
+        mark(&db, Kind::Cards, doc, "running", done, total, None)?;
+    }
+    let _ = app.emit("concepts-changed", doc);
+    let system = cards::system_prompt();
+    let mut skipped = 0;
+    for (i, batch) in batches.iter().enumerate() {
+        let at = done + i as i64;
+        if ai.take_pause(doc) {
+            let db = state.db.lock().map_err(lock_err)?;
+            mark(&db, Kind::Cards, doc, "failed", at, total, Some(CANCELLED))?;
+            let _ = app.emit("concepts-changed", doc);
+            return Ok(());
+        }
+        let user = cards::user_prompt(&title, batch);
+        let schema = cards::schema(batch);
+        let mut out = None;
+        for _ in 0..2 {
+            let raw = ai.with_engines(|e| {
+                engine::chat_json(&e.chat, &system, &user, &schema, CARD_TOKENS)
+            })?;
+            match cards::validate(&raw, batch) {
+                Ok(o) if !o.is_empty() => {
+                    out = Some(o);
+                    break;
+                }
+                Ok(_) => log::warn!("tanda {at} de {doc}: sin tarjetas válidas"),
+                Err(e) => log::warn!("tanda {at} de {doc}: {e}"),
+            }
+        }
+        let mut db = state.db.lock().map_err(lock_err)?;
+        match out {
+            Some(o) => {
+                cards::save_batch(&mut db, doc, &o).map_err(|e| e.to_string())?;
+            }
+            None => skipped += 1,
+        }
+        mark(&db, Kind::Cards, doc, "running", at + 1, total, None)?;
+        drop(db);
+        let _ = app.emit("concepts-changed", doc);
+    }
+    let note = (skipped > 0).then(|| {
+        if skipped == 1 {
+            "1 tanda no dio tarjetas".to_string()
+        } else {
+            format!("{skipped} tandas no dieron tarjetas")
+        }
+    });
+    let db = state.db.lock().map_err(lock_err)?;
+    mark(&db, Kind::Cards, doc, "done", total, total, note.as_deref())?;
+    drop(db);
+    let _ = app.emit("concepts-changed", doc);
+    Ok(())
+}
+
 /// Al abrir Kaizu, sigue con lo que quedó en la cola.
 pub fn resume(app: &AppHandle) {
     let state = app.state::<AppState>();
@@ -145,8 +256,11 @@ pub fn resume(app: &AppHandle) {
         .db
         .lock()
         .ok()
-        .and_then(|db| concepts::next_job(&db).ok().flatten())
-        .is_some();
+        .map(|db| {
+            concepts::next_job(&db).ok().flatten().is_some()
+                || cards::next_job(&db).ok().flatten().is_some()
+        })
+        .unwrap_or(false);
     if pending {
         kick(app);
     }
@@ -161,6 +275,9 @@ pub struct ConceptsState {
     working: bool,
     proposals: Vec<ProposalView>,
     concepts: Vec<ConceptView>,
+    card_jobs: Vec<Job>,
+    card_proposals: Vec<CardProposalView>,
+    cards: Vec<CardView>,
 }
 
 #[tauri::command]
@@ -171,6 +288,9 @@ pub fn concepts_state(state: State<'_, AppState>) -> CmdResult<ConceptsState> {
         working: state.ai.proposing.load(Ordering::SeqCst),
         proposals: concepts::pending(&db, None).map_err(|e| e.to_string())?,
         concepts: concepts::list(&db).map_err(|e| e.to_string())?,
+        card_jobs: cards::jobs(&db).map_err(|e| e.to_string())?,
+        card_proposals: cards::pending(&db).map_err(|e| e.to_string())?,
+        cards: cards::list(&db).map_err(|e| e.to_string())?,
     })
 }
 
@@ -208,6 +328,22 @@ pub fn concepts_pause(
         .find(|j| j.document_id == document_id && j.status == "queued")
     {
         concepts::mark_job(
+            &db,
+            document_id,
+            "failed",
+            j.next_part,
+            j.total_parts,
+            Some(CANCELLED),
+        )
+        .map_err(|e| e.to_string())?;
+        state.ai.clear_pause(document_id);
+    }
+    if let Some(j) = cards::jobs(&db)
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .find(|j| j.document_id == document_id && j.status == "queued")
+    {
+        cards::mark_job(
             &db,
             document_id,
             "failed",
@@ -275,4 +411,121 @@ pub fn concept_delete(app: AppHandle, state: State<'_, AppState>, id: i64) -> Cm
 pub fn part_summaries(state: State<'_, AppState>, document_id: i64) -> CmdResult<Vec<PartSummary>> {
     let db = state.db.lock().map_err(lock_err)?;
     concepts::summaries(&db, document_id).map_err(|e| e.to_string())
+}
+
+// ------------------------------------------------------------------ tarjetas
+
+#[tauri::command]
+pub fn cards_propose(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    document_id: i64,
+) -> CmdResult<()> {
+    if !state.ai.installed() {
+        return Err("Primero activa la IA local en la pestaña Preguntar.".into());
+    }
+    state.ai.clear_pause(document_id);
+    {
+        let db = state.db.lock().map_err(lock_err)?;
+        let resume = cards::jobs(&db)
+            .map_err(|e| e.to_string())?
+            .into_iter()
+            .find(|j| j.document_id == document_id);
+        match resume {
+            // Pausado o fallado: sigue contando desde donde iba.
+            Some(j) if j.status == "failed" => {
+                cards::mark_job(&db, document_id, "queued", j.next_part, j.total_parts, None)
+            }
+            _ => cards::enqueue(&db, document_id),
+        }
+        .map_err(|e| e.to_string())?;
+    }
+    let _ = app.emit("concepts-changed", document_id);
+    kick(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn card_proposal_approve(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: i64,
+    front: String,
+    back: String,
+    now: String,
+) -> CmdResult<i64> {
+    let mut db = state.db.lock().map_err(lock_err)?;
+    let out = cards::approve(&mut db, id, &front, &back, &now).map_err(|e| e.to_string())?;
+    drop(db);
+    let _ = app.emit("concepts-changed", ());
+    Ok(out)
+}
+
+#[tauri::command]
+pub fn card_proposal_reject(app: AppHandle, state: State<'_, AppState>, id: i64) -> CmdResult<()> {
+    let db = state.db.lock().map_err(lock_err)?;
+    cards::reject(&db, id).map_err(|e| e.to_string())?;
+    drop(db);
+    let _ = app.emit("concepts-changed", ());
+    Ok(())
+}
+
+#[tauri::command]
+pub fn card_create(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    concept_id: i64,
+    front: String,
+    back: String,
+    now: String,
+) -> CmdResult<i64> {
+    let db = state.db.lock().map_err(lock_err)?;
+    let out = cards::create(&db, concept_id, &front, &back, &now).map_err(|e| e.to_string())?;
+    drop(db);
+    let _ = app.emit("concepts-changed", ());
+    Ok(out)
+}
+
+#[tauri::command]
+pub fn card_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: i64,
+    front: String,
+    back: String,
+) -> CmdResult<()> {
+    let db = state.db.lock().map_err(lock_err)?;
+    cards::update(&db, id, &front, &back).map_err(|e| e.to_string())?;
+    drop(db);
+    let _ = app.emit("concepts-changed", ());
+    Ok(())
+}
+
+#[tauri::command]
+pub fn card_delete(app: AppHandle, state: State<'_, AppState>, id: i64) -> CmdResult<()> {
+    let db = state.db.lock().map_err(lock_err)?;
+    cards::delete(&db, id).map_err(|e| e.to_string())?;
+    drop(db);
+    let _ = app.emit("concepts-changed", ());
+    Ok(())
+}
+
+/// Guarda un repaso. No avisa a la interfaz: ella ya tiene el estado nuevo
+/// y así la sesión de repaso no se vuelve a dibujar con cada tarjeta.
+#[tauri::command]
+pub fn card_review(
+    state: State<'_, AppState>,
+    id: i64,
+    rating: i64,
+    next: Schedule,
+    reviewed_at: String,
+) -> CmdResult<()> {
+    let mut db = state.db.lock().map_err(lock_err)?;
+    cards::record_review(&mut db, id, rating, &next, &reviewed_at).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn reviews_since(state: State<'_, AppState>, since: String) -> CmdResult<i64> {
+    let db = state.db.lock().map_err(lock_err)?;
+    cards::reviews_since(&db, &since).map_err(|e| e.to_string())
 }

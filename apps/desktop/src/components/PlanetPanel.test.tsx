@@ -65,4 +65,28 @@ describe("PlanetPanel con conceptos", () => {
     await user.click(screen.getByRole("button", { name: /Tarjetas de repaso/ }));
     expect(a.onOpenGuide).toHaveBeenCalledTimes(1);
   });
+
+  it("propone tarjetas cuando hay conceptos y deja repasar las que tocan", async () => {
+    const user = userEvent.setup();
+    const cards = {
+      count: 6,
+      due: 4,
+      pending: 2,
+      job: undefined,
+      onPropose: vi.fn(),
+      onPause: vi.fn(),
+      onReviewProposals: vi.fn(),
+      onStudy: vi.fn(),
+    };
+    const concept = { id: 1, documentId: 2, name: "Neolengua" } as never;
+    const a = ai({ documentId: 2, status: "done", nextPart: 8, totalParts: 8, error: null }, { concepts: [concept], cards });
+    render(<PlanetPanel planet={planet!} isExample={false} onClose={() => {}} onRead={() => {}} ai={a} />);
+    expect(screen.getByText("6 tarjetas · 4 para hoy")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Repasar 4" }));
+    expect(cards.onStudy).toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Revisar 2 tarjetas" }));
+    expect(cards.onReviewProposals).toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Proponer más tarjetas" }));
+    expect(cards.onPropose).toHaveBeenCalled();
+  });
 });

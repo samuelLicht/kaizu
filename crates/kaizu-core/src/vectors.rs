@@ -22,10 +22,8 @@ pub fn encode(v: &[f32]) -> Vec<u8> {
 }
 
 pub fn decode(bytes: &[u8]) -> Vec<f32> {
-    bytes
-        .chunks_exact(4)
-        .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-        .collect()
+    let (words, _) = bytes.as_chunks::<4>();
+    words.iter().map(|b| f32::from_le_bytes(*b)).collect()
 }
 
 pub fn cosine(a: &[f32], b: &[f32]) -> f32 {

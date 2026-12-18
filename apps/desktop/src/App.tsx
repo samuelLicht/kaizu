@@ -15,7 +15,7 @@ import { StudyGuide, type GuideMode } from "./components/StudyGuide";
 import { TopBar, type View } from "./components/TopBar";
 import { UniverseView } from "./components/UniverseView";
 import { UpdateDialog } from "./components/UpdateDialog";
-import { isDesktop, loadAppInfo, searchDocuments, type AppInfo, type SearchHit } from "./lib/backend";
+import { hasData, isDemo, isDesktop, loadAppInfo, searchDocuments, type AppInfo, type SearchHit } from "./lib/backend";
 import { aiStatus, onAiChange, type Source } from "./lib/ai";
 import { answer, conceptLevel, dueQueue, type Answer } from "./lib/cards";
 import {
@@ -69,6 +69,8 @@ export function App() {
   const library = useLibrary();
   const concepts = useConcepts();
   const desktop = isDesktop();
+  const data = hasData();
+  const demo = isDemo();
   const topbarHidden = useAutoHide(paletteOpen || updateOpen);
 
   const docPlanets = useMemo(() => documentPlanets(library.docs), [library.docs]);
@@ -317,7 +319,7 @@ export function App() {
           setView("reader");
         },
       },
-      { id: "review", label: t("palette.review"), disabled: !desktop, run: () => studyDocCards(null) },
+      { id: "review", label: t("palette.review"), disabled: !data, run: () => studyDocCards(null) },
       { id: "ask", label: t("palette.ask"), disabled: !desktop, run: () => askAbout(null) },
       { id: "update", label: t("palette.update"), run: () => setUpdateOpen(true) },
     ];
@@ -336,7 +338,7 @@ export function App() {
       );
     }
     return list;
-  }, [t, desktop, pickFiles, switchView, askAbout, studyDocCards, showExample, hideExample, docPlanets.length]);
+  }, [t, desktop, data, pickFiles, switchView, askAbout, studyDocCards, showExample, hideExample, docPlanets.length]);
 
   function planetAi(documentId: number) {
     const list = conceptsByDoc.get(documentId) ?? [];
@@ -350,7 +352,8 @@ export function App() {
       questions: docCards.length > 0,
     };
     return {
-      ready: aiReady,
+      ready: demo ? true : aiReady,
+      demo,
       concepts: list,
       pending,
       job,
@@ -382,7 +385,7 @@ export function App() {
         onChangeView={changeView}
         onOpenPalette={() => setPaletteOpen(true)}
         onOpenUpdate={() => setUpdateOpen(true)}
-        dueCount={desktop ? dueCount : 0}
+        dueCount={data ? dueCount : 0}
       />
       {view === "universe" && study && studyDoc ? (
         study.kind === "review" ? (
@@ -439,7 +442,7 @@ export function App() {
               onClose={closePanel}
               onRead={(id) => openDocument(id)}
               onAsk={desktop ? askAbout : undefined}
-              ai={desktop && selected.document ? planetAi(selected.document.id) : undefined}
+              ai={data && selected.document ? planetAi(selected.document.id) : undefined}
             />
           )}
           {!selected && star && starPlanet && (
@@ -520,7 +523,15 @@ export function App() {
           }}
         />
       )}
-      {view === "universe" && loaded && (
+      {view === "universe" && loaded && demo && (
+        <p className="corner-status">
+          {t("status.demo")}{" "}
+          <a href="https://github.com/samuelLicht/kaizu" target="_blank" rel="noreferrer">
+            {t("status.getApp")}
+          </a>
+        </p>
+      )}
+      {view === "universe" && loaded && !demo && (
         <p className="corner-status">
           {info
             ? `${t(`status.profile_${info.profile.tier}`)} · v${info.version}`
@@ -544,7 +555,7 @@ export function App() {
         <CommandPalette
           commands={commands}
           onClose={() => setPaletteOpen(false)}
-          onSearch={desktop ? searchAll : undefined}
+          onSearch={data ? searchAll : undefined}
           onOpenHit={openHit}
         />
       )}

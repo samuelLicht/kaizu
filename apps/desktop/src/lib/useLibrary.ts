@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { deleteDocument, isDesktop, listDocuments, type DocumentSummary } from "./backend";
+import { deleteDocument, hasData, listDocuments, type DocumentSummary } from "./backend";
 import { fileName, importOne, type ImportItem, type ImportState } from "./importer";
 
 const SUPPORTED = /\.(pdf|docx)$/i;
@@ -11,7 +11,7 @@ export function isSupported(path: string): boolean {
 /** Documentos de la biblioteca y la fila de importaciones, una a la vez. */
 export function useLibrary() {
   const [docs, setDocs] = useState<DocumentSummary[]>([]);
-  const [loaded, setLoaded] = useState(!isDesktop());
+  const [loaded, setLoaded] = useState(!hasData());
   const [imports, setImports] = useState<ImportItem[]>([]);
   const running = useRef(false);
   const queue = useRef<ImportItem[]>([]);

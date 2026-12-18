@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { isDesktop } from "./backend";
+import { hasData, invoke, isDesktop } from "./invoke";
 
 export interface SourceRef {
   chunkId: number;
@@ -127,7 +126,7 @@ export const cardReview = (id: number, rating: number, next: Schedule, reviewedA
 export function useConcepts(): ConceptsState & { refresh: () => void; patchCard: (id: number, next: Schedule) => void } {
   const [state, setState] = useState<ConceptsState>(EMPTY_CONCEPTS);
   const refresh = useCallback(() => {
-    if (!isDesktop()) return;
+    if (!hasData()) return;
     conceptsState()
       .then(setState)
       .catch(() => undefined);
@@ -138,8 +137,8 @@ export function useConcepts(): ConceptsState & { refresh: () => void; patchCard:
   }, []);
 
   useEffect(() => {
-    if (!isDesktop()) return;
     refresh();
+    if (!isDesktop()) return;
     let stop: (() => void) | undefined;
     let alive = true;
     listen("concepts-changed", refresh).then((s) => {

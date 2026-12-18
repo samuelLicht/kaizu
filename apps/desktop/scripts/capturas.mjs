@@ -1,0 +1,48 @@
+// Toma las capturas del README con la demo web. Uso: node capturas.mjs <url> <carpeta>
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "playwright";
+
+const [url = "http://127.0.0.1:4173", out = "capturas"] = process.argv.slice(2);
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+const shot = async (name) => {
+  await page.mouse.move(720, 10); // deja visible la barra superior
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: join(out, `${name}.png`) });
+  console.log("captura", name);
+};
+
+await page.goto(url);
+await page.getByRole("button", { name: /^Abrir Redes de computadores/ }).waitFor();
+await shot("01-universo");
+
+await page.getByRole("button", { name: /^Abrir Redes de computadores/ }).click();
+await shot("02-planeta");
+
+await page.keyboard.press("Escape");
+await page.getByRole("button", { name: /^TCP,/ }).click();
+await shot("03-estrella");
+
+await page.getByRole("button", { name: "Repasar", exact: true }).click();
+await page.getByRole("heading", { name: /para hoy/ }).waitFor();
+await shot("04-repaso");
+
+await page.getByRole("button", { name: "Empezar el repaso" }).click();
+await page.keyboard.press("Space");
+await shot("05-tarjeta");
+
+await page.getByRole("button", { name: "Terminar" }).click();
+await page.getByRole("button", { name: "Biblioteca", exact: true }).click();
+await page.getByRole("button", { name: /La célula y la energía/ }).first().click();
+await page.getByRole("button", { name: /^\d+ estrellas$/ }).click();
+await shot("06-lector");
+
+await page.getByRole("button", { name: "Universo", exact: true }).click();
+await page.getByRole("button", { name: /^Abrir La célula y la energía/ }).click();
+await page.getByRole("button", { name: /^Guía de estudio/ }).click();
+await shot("07-guia");
+
+await browser.close();

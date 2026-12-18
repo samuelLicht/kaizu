@@ -15,6 +15,8 @@ interface Props {
   ai?: {
     /** null mientras se sabe. */
     ready: boolean | null;
+    /** Demo web: muestra lo que hay, pero no hay IA que proponga. */
+    demo?: boolean;
     concepts: Concept[];
     pending: number;
     job: ConceptJob | undefined;
@@ -111,7 +113,21 @@ export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk, ai }: P
       {doc && ai && (
         <section className="panel-section concepts-box" aria-labelledby="panel-concepts">
           <h3 id="panel-concepts">{t("concepts.title")}</h3>
-          {ai.ready === false ? (
+          {ai.demo ? (
+            <>
+              <p className="panel-note">
+                {ai.concepts.length > 0 ? t("concepts.doneStars", { count: ai.concepts.length }) : t("concepts.demoNone")}
+              </p>
+              {ai.pending > 0 && (
+                <div className="button-row">
+                  <button type="button" className="primary-button" onClick={ai.onReview}>
+                    {t("concepts.review", { count: ai.pending })}
+                  </button>
+                </div>
+              )}
+              <p className="panel-note">{t("concepts.demo")}</p>
+            </>
+          ) : ai.ready === false ? (
             <>
               <p className="panel-note">{t("concepts.needsAi")}</p>
               <button type="button" className="secondary-button" onClick={ai.onSetupAi}>
@@ -194,7 +210,9 @@ export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk, ai }: P
         </section>
       )}
 
-      {doc && ai?.cards && ai.ready !== false && ai.concepts.length > 0 && <CardsBox cards={ai.cards} ready={ai.ready} />}
+      {doc && ai?.cards && ai.ready !== false && ai.concepts.length > 0 && (
+        <CardsBox cards={ai.cards} ready={ai.ready} demo={Boolean(ai.demo)} />
+      )}
 
       <section className="panel-section" aria-labelledby="panel-guides">
         <h3 id="panel-guides">{t("panel.guidesTitle")}</h3>
@@ -243,7 +261,15 @@ export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk, ai }: P
   );
 }
 
-function CardsBox({ cards, ready }: { cards: NonNullable<NonNullable<Props["ai"]>["cards"]>; ready: boolean | null }) {
+function CardsBox({
+  cards,
+  ready,
+  demo,
+}: {
+  cards: NonNullable<NonNullable<Props["ai"]>["cards"]>;
+  ready: boolean | null;
+  demo: boolean;
+}) {
   const { t } = useTranslation();
   const job = cards.job;
   const working = job?.status === "running" || job?.status === "queued";
@@ -259,7 +285,7 @@ function CardsBox({ cards, ready }: { cards: NonNullable<NonNullable<Props["ai"]
           {[t("conceptPanel.cards", { count: cards.count }), cards.due > 0 ? t("cards.due", { count: cards.due }) : t("cards.upToDate")].join(" · ")}
         </p>
       )}
-      {cards.count === 0 && !job && <p className="panel-note">{t("cards.intro")}</p>}
+      {cards.count === 0 && !job && !demo && <p className="panel-note">{t("cards.intro")}</p>}
       {working && job && (
         <div className="concepts-progress" aria-live="polite">
           <p className="panel-note">
@@ -297,7 +323,7 @@ function CardsBox({ cards, ready }: { cards: NonNullable<NonNullable<Props["ai"]
             {t("cards.reviewProposals", { count: cards.pending })}
           </button>
         )}
-        {working ? (
+        {demo ? null : working ? (
           <button type="button" className="ghost-button" onClick={cards.onPause}>
             {t("concepts.pause")}
           </button>

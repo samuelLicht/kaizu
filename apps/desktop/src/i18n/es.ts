@@ -85,6 +85,8 @@ export const es = {
     doneStars_one: "Listo: {{count}} estrella en este planeta.",
     doneStars_other: "Listo: {{count}} estrellas en este planeta.",
     doneEmpty: "Listo, pero no aprobaste ningún concepto todavía.",
+    demo: "En la demo web no hay IA. En la app de escritorio, la IA local lee tus documentos y te propone conceptos y tarjetas.",
+    demoNone: "Este planeta todavía no tiene estrellas.",
   },
   cards: {
     title: "Tarjetas",
@@ -385,6 +387,8 @@ export const es = {
   },
   status: {
     offline: "Versión web de muestra, sin IA ni documentos.",
+    demo: "Demo web con documentos de ejemplo, sin IA.",
+    getApp: "Conseguir la app",
     profile_alto: "Equipo con tarjeta gráfica potente",
     profile_medio: "Equipo intermedio",
     profile_liviano: "Equipo liviano: universo en 2D",

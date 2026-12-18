@@ -1,4 +1,6 @@
-import { invoke } from "@tauri-apps/api/core";
+import { hasData, invoke, isDesktop } from "./invoke";
+
+export { hasData, isDemo, isDesktop } from "./invoke";
 
 export type Tier = "alto" | "medio" | "liviano";
 
@@ -8,11 +10,6 @@ export interface AppInfo {
   documentCount: number;
   ramBytes: number;
   profile: { tier: Tier; render: "universo3d" | "universo2d" };
-}
-
-/** True cuando la interfaz corre dentro de la app de escritorio. */
-export function isDesktop(): boolean {
-  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
 /** Datos del equipo y de la base. En la versión web devuelve null. */
@@ -83,7 +80,7 @@ export interface PdfText {
 }
 
 export async function listDocuments(): Promise<DocumentSummary[]> {
-  if (!isDesktop()) return [];
+  if (!hasData()) return [];
   return invoke<DocumentSummary[]>("library_list");
 }
 
@@ -104,6 +101,6 @@ export async function searchDocuments(
   documentId?: number,
   limit = 30,
 ): Promise<SearchHit[]> {
-  if (!isDesktop() || !query.trim()) return [];
+  if (!hasData() || !query.trim()) return [];
   return invoke<SearchHit[]>("search_documents", { query, documentId: documentId ?? null, limit });
 }

@@ -47,14 +47,15 @@ export function UniverseView({
       }),
     [placed, stars],
   );
+  const narrow = useNarrow();
   // El nombre va por debajo de las estrellas del planeta, para no taparlas.
   const labelY = useMemo(() => {
+    const gap = narrow ? 36 : 22;
     const low = new Map<string, number>();
     for (const s of placedStars) low.set(s.planetId, Math.max(low.get(s.planetId) ?? 0, s.y));
-    return new Map(placed.map((p) => [p.id, Math.max(p.y + p.r + 28, (low.get(p.id) ?? 0) + 22)]));
-  }, [placed, placedStars]);
+    return new Map(placed.map((p) => [p.id, Math.max(p.y + p.r + 28, (low.get(p.id) ?? 0) + gap)]));
+  }, [placed, placedStars, narrow]);
   // En una pantalla angosta se acerca la vista a los planetas en vez de mostrar el cielo entero.
-  const narrow = useNarrow();
   const viewBox = useMemo(() => {
     if (!narrow || placed.length === 0) return `0 0 ${SKY.width} ${SKY.height}`;
     const pad = 110;
@@ -141,7 +142,7 @@ export function UniverseView({
               <title>{p.name}</title>
               <text className="planet-name" x={p.x} y={labelY.get(p.id)} textAnchor="middle">
                 {labelLines(p.name).map((line, i) => (
-                  <tspan key={i} x={p.x} dy={i === 0 ? 0 : 19}>
+                  <tspan key={i} x={p.x} dy={i === 0 ? 0 : "1.25em"}>
                     {line}
                   </tspan>
                 ))}

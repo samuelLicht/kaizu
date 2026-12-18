@@ -19,16 +19,8 @@ await page.goto(url);
 await page.getByRole("button", { name: /^Abrir Redes de computadores/ }).waitFor();
 await shot("01-universo");
 
-const redes = page.getByRole("button", { name: /^Abrir Redes de computadores/ });
-for (let i = 0; i < 3; i++) {
-  console.log("caja", JSON.stringify(await redes.boundingBox()));
-  await page.waitForTimeout(150);
-}
-await page.screenshot({ path: join(out, "00-antes-de-abrir.png") });
-await redes.locator(".planet-body").click({ timeout: 8000 }).catch(async (e) => {
-  console.log("clic normal falló:", e.message.split("\n")[0]);
-  await redes.click({ force: true });
-});
+// Se hace clic en el planeta mismo: el centro del grupo puede caer sobre una estrella.
+await page.getByRole("button", { name: /^Abrir Redes de computadores/ }).locator(".planet-body").click();
 await shot("02-planeta");
 
 await page.keyboard.press("Escape");

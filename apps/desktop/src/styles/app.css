@@ -2924,6 +2924,12 @@ mark {
     padding: calc(var(--topbar-h) + var(--s-3)) var(--s-3) 96px;
   }
 
+  /* El mapa se encoge para caber; el nombre crece para seguir legible. */
+  .planet-name {
+    font-size: 30px;
+    stroke-width: 6px;
+  }
+
   .universe-hint {
     bottom: 52px;
     max-width: calc(100% - var(--s-6));

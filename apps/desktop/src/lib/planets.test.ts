@@ -1,4 +1,14 @@
-import { EXAMPLE_PLANETS, MAX_LABEL, SKY, documentPlanets, placePlanets, placeStars, shortLabel } from "./planets";
+import {
+  EXAMPLE_PLANETS,
+  LINE_LABEL,
+  MAX_LABEL,
+  SKY,
+  documentPlanets,
+  labelLines,
+  placePlanets,
+  placeStars,
+  shortLabel,
+} from "./planets";
 
 describe("placePlanets", () => {
   const placed = placePlanets(EXAMPLE_PLANETS);
@@ -77,6 +87,23 @@ describe("shortLabel", () => {
     const label = shortLabel("Práctica · Almacén de productos · DevOps");
     expect([...label].length).toBeLessThanOrEqual(MAX_LABEL);
     expect(label).toBe("Práctica · Almacén de…");
+  });
+});
+
+describe("labelLines", () => {
+  it("deja en una línea un nombre corto", () => {
+    expect(labelLines("La célula y la energía")).toEqual(["La célula y la energía"]);
+  });
+
+  it("parte un nombre largo en dos líneas por palabras", () => {
+    expect(labelLines("Redes de computadores: lo esencial")).toEqual(["Redes de computadores:", "lo esencial"]);
+  });
+
+  it("corta la segunda línea si el nombre no cabe en dos", () => {
+    const lines = labelLines("Introducción a la programación orientada a objetos con Java y patrones");
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect([...line].length).toBeLessThanOrEqual(LINE_LABEL);
+    expect(lines[1]!.endsWith("…")).toBe(true);
   });
 });
 

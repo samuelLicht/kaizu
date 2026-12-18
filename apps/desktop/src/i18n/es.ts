@@ -266,7 +266,7 @@ export const es = {
     sideLabel: "Qué mostrar al lado",
     stars_one: "{{count}} estrella",
     stars_other: "{{count}} estrellas",
-    starsLead: "Los conceptos de este documento.",
+    starsLead: "Conceptos por capítulo",
     starsOnPage_one: "{{count}} nace en la página {{page}}",
     starsOnPage_other: "{{count}} nacen en la página {{page}}",
     showStar: "Ver {{name}} en el universo",

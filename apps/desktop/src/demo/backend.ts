@@ -30,7 +30,7 @@ function parse(lines: string[]): { blocks: StoredBlock[]; sections: StoredSectio
   return { blocks, sections };
 }
 
-function schedule(history: History, now: number): Schedule {
+function schedule(history: History, now: number, seed = 0): Schedule {
   const iso = (t: number) => new Date(t).toISOString();
   switch (history) {
     case "new":
@@ -40,7 +40,8 @@ function schedule(history: History, now: number): Schedule {
     case "fresh":
       return { state: 2, due: iso(now + 10 * DAY), stability: 12, difficulty: 4, elapsedDays: 3, scheduledDays: 11, learningSteps: 0, reps: 4, lapses: 0, lastReview: iso(now - DAY) };
     case "fading":
-      return { state: 2, due: iso(now - 28 * DAY), stability: 1.2, difficulty: 7, elapsedDays: 2, scheduledDays: 2, learningSteps: 0, reps: 3, lapses: 1, lastReview: iso(now - 30 * DAY) };
+      // Cada tarjeta olvidada va a su propio ritmo, para que no recuerden todas igual.
+      return { state: 2, due: iso(now - 28 * DAY), stability: [0.6, 1.2, 1.6][seed % 3]!, difficulty: 7, elapsedDays: 2, scheduledDays: 2, learningSteps: 0, reps: 3, lapses: 1, lastReview: iso(now - 30 * DAY) };
   }
 }
 
@@ -83,7 +84,7 @@ function build() {
     documentId: docOf(conceptId),
     front,
     back,
-    ...schedule(history, now),
+    ...schedule(history, now, i),
   }));
   const proposals: Proposal[] = PROPOSALS.map((p, i) => ({
     id: 100 + i,

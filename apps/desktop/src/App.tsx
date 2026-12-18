@@ -523,7 +523,7 @@ export function App() {
           }}
         />
       )}
-      {view === "universe" && loaded && demo && (
+      {view === "universe" && !study && loaded && demo && (
         <p className="corner-status">
           {t("status.demo")}{" "}
           <a href="https://github.com/samuelLicht/kaizu" target="_blank" rel="noreferrer">
@@ -531,7 +531,7 @@ export function App() {
           </a>
         </p>
       )}
-      {view === "universe" && loaded && !demo && (
+      {view === "universe" && !study && loaded && !demo && (
         <p className="corner-status">
           {info
             ? `${t(`status.profile_${info.profile.tier}`)} · v${info.version}`

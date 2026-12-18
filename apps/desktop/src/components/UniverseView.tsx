@@ -1,6 +1,6 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { SKY, placePlanets, placeStars, shortLabel, type Planet } from "../lib/planets";
+import { SKY, labelLines, placePlanets, placeStars, type Planet } from "../lib/planets";
 import { backgroundStars } from "../lib/stars";
 
 interface Props {
@@ -46,6 +46,12 @@ export function UniverseView({
       }),
     [placed, stars],
   );
+  // El nombre va por debajo de las estrellas del planeta, para no taparlas.
+  const labelY = useMemo(() => {
+    const low = new Map<string, number>();
+    for (const s of placedStars) low.set(s.planetId, Math.max(low.get(s.planetId) ?? 0, s.y));
+    return new Map(placed.map((p) => [p.id, Math.max(p.y + p.r + 28, (low.get(p.id) ?? 0) + 22)]));
+  }, [placed, placedStars]);
   const activePlanet = selectedId ?? placedStars.find((s) => s.id === selectedStar)?.planetId ?? null;
 
   function onPlanetKey(e: KeyboardEvent<SVGGElement>, id: string) {
@@ -121,8 +127,12 @@ export function UniverseView({
                 <circle key={i} className="moon" cx={m.x} cy={m.y} r={m.r} />
               ))}
               <title>{p.name}</title>
-              <text className="planet-name" x={p.x} y={p.y + p.r + 28} textAnchor="middle">
-                {shortLabel(p.name)}
+              <text className="planet-name" x={p.x} y={labelY.get(p.id)} textAnchor="middle">
+                {labelLines(p.name).map((line, i) => (
+                  <tspan key={i} x={p.x} dy={i === 0 ? 0 : 19}>
+                    {line}
+                  </tspan>
+                ))}
               </text>
             </g>
           ))}

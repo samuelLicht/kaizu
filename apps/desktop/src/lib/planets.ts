@@ -75,6 +75,29 @@ const KIND_LABEL: Record<DocumentSummary["kind"], string> = { pdf: "PDF", docx: 
 /** Caracteres que caben bajo un planeta sin chocar con los vecinos. */
 export const MAX_LABEL = 28;
 
+/** Caracteres por línea en el nombre de dos líneas. */
+export const LINE_LABEL = 24;
+
+/**
+ * Parte un nombre en hasta dos líneas por palabras, para que quepa entero bajo
+ * el planeta. Si no cabe en dos, la segunda línea termina en puntos suspensivos.
+ */
+export function labelLines(name: string, perLine = LINE_LABEL): string[] {
+  if ([...name].length <= perLine) return [name];
+  const words = name.split(/\s+/u);
+  let first = "";
+  let i = 0;
+  while (i < words.length) {
+    const next = first ? `${first} ${words[i]}` : words[i]!;
+    if ([...next].length > perLine && first) break;
+    first = next;
+    i += 1;
+  }
+  if ([...first].length > perLine) return [shortLabel(name, perLine), ""].filter(Boolean);
+  const rest = words.slice(i).join(" ");
+  return rest ? [first, shortLabel(rest, perLine)] : [first];
+}
+
 /** Acorta un nombre largo para el universo; el nombre completo va aparte. */
 export function shortLabel(name: string, max = MAX_LABEL): string {
   const chars = [...name];

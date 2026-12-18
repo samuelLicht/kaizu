@@ -45,4 +45,15 @@ await page.getByRole("button", { name: /^Abrir La célula y la energía/ }).clic
 await page.getByRole("button", { name: /^Guía de estudio/ }).click();
 await shot("07-guia");
 
+// En el teléfono solo para revisar que la demo se vea bien; no va al README.
+const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+await phone.goto(url);
+await phone.getByRole("button", { name: /^Abrir Redes de computadores/ }).waitFor();
+await phone.waitForTimeout(400);
+await phone.screenshot({ path: join(out, "90-telefono-universo.png") });
+await phone.getByRole("button", { name: /^Abrir Redes de computadores/ }).click();
+await phone.waitForTimeout(400);
+await phone.screenshot({ path: join(out, "91-telefono-planeta.png") });
+console.log("captura telefono");
+
 await browser.close();

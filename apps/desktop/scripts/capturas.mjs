@@ -25,7 +25,7 @@ for (let i = 0; i < 3; i++) {
   await page.waitForTimeout(150);
 }
 await page.screenshot({ path: join(out, "00-antes-de-abrir.png") });
-await redes.click({ timeout: 8000 }).catch(async (e) => {
+await redes.locator(".planet-body").click({ timeout: 8000 }).catch(async (e) => {
   console.log("clic normal falló:", e.message.split("\n")[0]);
   await redes.click({ force: true });
 });
@@ -50,7 +50,7 @@ await page.getByRole("button", { name: /^\d+ estrellas$/ }).click();
 await shot("06-lector");
 
 await page.getByRole("navigation").getByRole("button", { name: "Universo" }).click();
-await page.getByRole("button", { name: /^Abrir La célula y la energía/ }).click();
+await page.getByRole("button", { name: /^Abrir La célula y la energía/ }).locator(".planet-body").click();
 await page.getByRole("button", { name: /^Guía de estudio/ }).click();
 await shot("07-guia");
 
@@ -60,7 +60,7 @@ await phone.goto(url);
 await phone.getByRole("button", { name: /^Abrir Redes de computadores/ }).waitFor();
 await phone.waitForTimeout(400);
 await phone.screenshot({ path: join(out, "90-telefono-universo.png") });
-await phone.getByRole("button", { name: /^Abrir Redes de computadores/ }).click();
+await phone.getByRole("button", { name: /^Abrir Redes de computadores/ }).locator(".planet-body").click();
 await phone.waitForTimeout(400);
 await phone.screenshot({ path: join(out, "91-telefono-planeta.png") });
 console.log("captura telefono");

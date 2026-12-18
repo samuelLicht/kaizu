@@ -2,6 +2,7 @@ import { useMemo, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { SKY, labelLines, placePlanets, placeStars, type Planet } from "../lib/planets";
 import { backgroundStars } from "../lib/stars";
+import { useNarrow } from "../lib/useNarrow";
 
 interface Props {
   planets: Planet[];
@@ -52,6 +53,17 @@ export function UniverseView({
     for (const s of placedStars) low.set(s.planetId, Math.max(low.get(s.planetId) ?? 0, s.y));
     return new Map(placed.map((p) => [p.id, Math.max(p.y + p.r + 28, (low.get(p.id) ?? 0) + 22)]));
   }, [placed, placedStars]);
+  // En una pantalla angosta se acerca la vista a los planetas en vez de mostrar el cielo entero.
+  const narrow = useNarrow();
+  const viewBox = useMemo(() => {
+    if (!narrow || placed.length === 0) return `0 0 ${SKY.width} ${SKY.height}`;
+    const pad = 110;
+    const minX = Math.max(0, Math.min(...placed.map((p) => p.x - pad)));
+    const maxX = Math.min(SKY.width, Math.max(...placed.map((p) => p.x + pad)));
+    const minY = Math.max(0, Math.min(...placed.map((p) => p.y - p.r - 50)));
+    const maxY = Math.min(SKY.height, Math.max(...placed.map((p) => (labelY.get(p.id) ?? p.y) + 50)));
+    return `${minX} ${minY} ${maxX - minX} ${maxY - minY}`;
+  }, [narrow, placed, labelY]);
   const activePlanet = selectedId ?? placedStars.find((s) => s.id === selectedStar)?.planetId ?? null;
 
   function onPlanetKey(e: KeyboardEvent<SVGGElement>, id: string) {
@@ -76,7 +88,7 @@ export function UniverseView({
       {placed.length > 0 && (
         <svg
           className="universe-map"
-          viewBox={`0 0 ${SKY.width} ${SKY.height}`}
+          viewBox={viewBox}
           preserveAspectRatio="xMidYMid meet"
           role="group"
           aria-label={t("universe.planets")}

@@ -10,9 +10,11 @@ interface Props {
   onOpenUpdate: () => void;
   /** Tarjetas que tocan hoy, para el globo de Repasar. */
   dueCount?: number;
+  /** En la demo web no hay nada que actualizar. */
+  canUpdate?: boolean;
 }
 
-export function TopBar({ hidden, view, onChangeView, onOpenPalette, onOpenUpdate, dueCount = 0 }: Props) {
+export function TopBar({ hidden, view, onChangeView, onOpenPalette, onOpenUpdate, dueCount = 0, canUpdate = true }: Props) {
   const { t } = useTranslation();
   return (
     <header className="topbar" data-hidden={hidden}>
@@ -45,21 +47,23 @@ export function TopBar({ hidden, view, onChangeView, onOpenPalette, onOpenUpdate
         <span>{t("topbar.search")}</span>
         <kbd>Ctrl K</kbd>
       </button>
-      <div className="topbar-actions">
-        <button type="button" className="ghost-button" onClick={onOpenUpdate}>
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path
-              d="M13 8a5 5 0 1 1-1.5-3.55M13 2.5v3h-3"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          {t("topbar.update")}
-        </button>
-      </div>
+      {canUpdate && (
+        <div className="topbar-actions">
+          <button type="button" className="ghost-button" onClick={onOpenUpdate}>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path
+                d="M13 8a5 5 0 1 1-1.5-3.55M13 2.5v3h-3"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {t("topbar.update")}
+          </button>
+        </div>
+      )}
     </header>
   );
 }

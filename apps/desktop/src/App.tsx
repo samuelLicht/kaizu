@@ -386,6 +386,7 @@ export function App() {
         onOpenPalette={() => setPaletteOpen(true)}
         onOpenUpdate={() => setUpdateOpen(true)}
         dueCount={data ? dueCount : 0}
+        canUpdate={!demo}
       />
       {view === "universe" && study && studyDoc ? (
         study.kind === "review" ? (

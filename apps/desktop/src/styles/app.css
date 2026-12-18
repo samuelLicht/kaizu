@@ -2893,3 +2893,47 @@ mark {
     font-size: var(--fs-22);
   }
 }
+
+/* ---------- Pantallas angostas (la demo web en un teléfono) ---------- */
+
+@media (max-width: 640px) {
+  .topbar {
+    gap: var(--s-2);
+    padding: 0 var(--s-3);
+  }
+
+  .brand-mark,
+  .search-trigger {
+    display: none;
+  }
+
+  .view-tabs {
+    flex: 1;
+    min-width: 0;
+    margin-left: var(--s-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab-button {
+    flex: none;
+    padding: 0 var(--s-2);
+  }
+
+  .universe-map {
+    padding: calc(var(--topbar-h) + var(--s-3)) var(--s-3) 96px;
+  }
+
+  .universe-hint {
+    bottom: 52px;
+    max-width: calc(100% - var(--s-6));
+    text-align: center;
+  }
+
+  .corner-status {
+    left: var(--s-4);
+    right: var(--s-4);
+    bottom: var(--s-4);
+    text-align: center;
+  }
+}

@@ -140,3 +140,33 @@ export function placePlanets(planets: Planet[]): PlacedPlanet[] {
     return { ...planet, x, y, r, orbitRx, orbitRy, moons };
   });
 }
+
+/** Una estrella: un concepto aprobado, alrededor de su planeta. */
+export interface PlacedStar {
+  id: number;
+  planetId: string;
+  x: number;
+  y: number;
+  r: number;
+}
+
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+
+/**
+ * Pone los conceptos de un planeta en una espiral alrededor de él, por fuera
+ * de las lunas. Cada estrella queda siempre en el mismo sitio y una nueva no
+ * mueve a las demás, porque su lugar depende solo de su orden.
+ */
+export function placeStars(planet: PlacedPlanet, ids: number[]): PlacedStar[] {
+  return ids.map((id, i) => {
+    const d = planet.r + 24 + 5.2 * Math.sqrt(i);
+    const a = i * GOLDEN + planet.x * 0.01;
+    return {
+      id,
+      planetId: planet.id,
+      x: Math.min(SKY.width - 6, Math.max(6, planet.x + d * Math.cos(a))),
+      y: Math.min(SKY.height - 6, Math.max(6, planet.y + d * Math.sin(a) * 0.8)),
+      r: 2.6,
+    };
+  });
+}

@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { Planet } from "../lib/planets";
+import { PAUSED, type Concept, type ConceptJob } from "../lib/concepts";
+
+export type GuideKind = "summary" | "guide" | "cards" | "questions";
 
 interface Props {
   planet: Planet;
@@ -8,14 +11,30 @@ interface Props {
   onClose: () => void;
   onRead?: (documentId: number) => void;
   onAsk?: (documentId: number) => void;
+  /** Lo de la IA. Sin esto (ejemplo o versión web) el panel solo describe. */
+  ai?: {
+    /** null mientras se sabe. */
+    ready: boolean | null;
+    concepts: Concept[];
+    pending: number;
+    job: ConceptJob | undefined;
+    /** Guías que ya tienen contenido. */
+    available: Partial<Record<GuideKind, boolean>>;
+    error?: string | null;
+    onPropose: () => void;
+    onPause: () => void;
+    onReview: () => void;
+    onOpenGuide: (kind: GuideKind) => void;
+    onSetupAi: () => void;
+  };
 }
 
 const fmt = new Intl.NumberFormat("es-CO");
 
-const GUIDES = ["summary", "guide", "cards", "questions"] as const;
+const GUIDES: GuideKind[] = ["summary", "guide", "cards", "questions"];
 
 /** Panel lateral con las guías de estudio de un planeta. */
-export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk }: Props) {
+export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk, ai }: Props) {
   const { t } = useTranslation();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const doc = planet.document;
@@ -32,6 +51,12 @@ export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk }: Props
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const job = ai?.job;
+  const working = job?.status === "running" || job?.status === "queued";
+  const paused = job?.status === "failed" && job.error === PAUSED;
+  const failed = job?.status === "failed" && !paused;
+  const progress = job && job.totalParts > 0 ? job.nextPart / job.totalParts : 0;
+
   return (
     <aside className="planet-panel" aria-labelledby="planet-panel-title" data-hue={planet.hue}>
       <header className="planet-panel-head">
@@ -45,6 +70,7 @@ export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk }: Props
               ? [
                   doc.pageCount ? t("panel.pages", { count: doc.pageCount }) : null,
                   t("panel.words", { words: fmt.format(doc.wordCount) }),
+                  ai && ai.concepts.length > 0 ? t("panel.concepts", { count: ai.concepts.length }) : null,
                 ]
                   .filter(Boolean)
                   .join(" · ")
@@ -71,24 +97,121 @@ export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk }: Props
         </section>
       )}
 
+      {doc && ai && (
+        <section className="panel-section concepts-box" aria-labelledby="panel-concepts">
+          <h3 id="panel-concepts">{t("concepts.title")}</h3>
+          {ai.ready === false ? (
+            <>
+              <p className="panel-note">{t("concepts.needsAi")}</p>
+              <button type="button" className="secondary-button" onClick={ai.onSetupAi}>
+                {t("concepts.setupAi")}
+              </button>
+            </>
+          ) : working && job ? (
+            <div className="concepts-progress" aria-live="polite">
+              <p className="panel-note">
+                {job.totalParts > 0
+                  ? t("concepts.reading", { part: Math.min(job.nextPart + 1, job.totalParts), total: job.totalParts })
+                  : t("concepts.starting")}
+              </p>
+              <div
+                className="concept-bar"
+                role="progressbar"
+                aria-label={t("concepts.progressLabel")}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(progress * 100)}
+              >
+                <span style={{ width: `${Math.max(3, progress * 100)}%` }} />
+              </div>
+              <div className="button-row">
+                {ai.pending > 0 && (
+                  <button type="button" className="primary-button" onClick={ai.onReview}>
+                    {t("concepts.review", { count: ai.pending })}
+                  </button>
+                )}
+                <button type="button" className="ghost-button" onClick={ai.onPause}>
+                  {t("concepts.pause")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {paused && job && (
+                <p className="panel-note">{t("concepts.paused", { part: job.nextPart, total: job.totalParts })}</p>
+              )}
+              {failed && job && (
+                <p className="error-text" role="alert">
+                  {t("concepts.failed", { error: job.error })}
+                </p>
+              )}
+              {job?.status === "done" && job.error && <p className="panel-note">{job.error}.</p>}
+              {!job && <p className="panel-note">{t("concepts.intro")}</p>}
+              {ai.error && (
+                <p className="error-text" role="alert">
+                  {ai.error}
+                </p>
+              )}
+              {job?.status === "done" && ai.pending === 0 && (
+                <p className="panel-note">
+                  {ai.concepts.length > 0
+                    ? t("concepts.doneStars", { count: ai.concepts.length })
+                    : t("concepts.doneEmpty")}
+                </p>
+              )}
+              <div className="button-row">
+                {ai.pending > 0 && (
+                  <button type="button" className="primary-button" onClick={ai.onReview}>
+                    {t("concepts.review", { count: ai.pending })}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={ai.pending > 0 ? "ghost-button" : "primary-button"}
+                  onClick={ai.onPropose}
+                  disabled={ai.ready === null}
+                >
+                  {paused || failed
+                    ? t("concepts.resume")
+                    : job?.status === "done"
+                      ? t("concepts.again")
+                      : t("concepts.propose")}
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
       <section className="panel-section" aria-labelledby="panel-guides">
         <h3 id="panel-guides">{t("panel.guidesTitle")}</h3>
         <ul className="guide-list">
-          {GUIDES.map((g) => (
-            <li key={g}>
-              <button type="button" className="guide-card" aria-disabled="true" aria-describedby="panel-soon">
-                <span className="guide-head">
-                  <span className="guide-name">{t(`panel.${g}`)}</span>
-                  <span className="guide-tag">{t("panel.soonTag")}</span>
-                </span>
-                <span className="guide-desc">{t(`panel.${g}Desc`)}</span>
-              </button>
-            </li>
-          ))}
+          {GUIDES.map((g) => {
+            const ready = Boolean(ai?.available[g]);
+            return (
+              <li key={g}>
+                <button
+                  type="button"
+                  className="guide-card"
+                  aria-disabled={!ready || undefined}
+                  aria-describedby={!ready ? "panel-soon" : undefined}
+                  onClick={() => ready && ai?.onOpenGuide(g)}
+                >
+                  <span className="guide-head">
+                    <span className="guide-name">{t(`panel.${g}`)}</span>
+                    {!ready && <span className="guide-tag">{t(doc ? "panel.lockedTag" : "panel.soonTag")}</span>}
+                  </span>
+                  <span className="guide-desc">{t(`panel.${g}Desc`)}</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
-        <p id="panel-soon" className="panel-soon">
-          {t(doc ? "panel.soonDocument" : "panel.soon")}
-        </p>
+        {GUIDES.some((g) => !ai?.available[g]) && (
+          <p id="panel-soon" className="panel-soon">
+            {t(doc ? "panel.lockedDocument" : "panel.soon")}
+          </p>
+        )}
       </section>
 
       <section className="panel-section" aria-labelledby="panel-moons">

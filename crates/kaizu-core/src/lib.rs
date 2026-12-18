@@ -3,6 +3,7 @@
 pub mod ai;
 pub mod ask;
 pub mod chunk;
+pub mod concepts;
 pub mod db;
 pub mod docx;
 pub mod error;

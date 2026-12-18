@@ -255,6 +255,39 @@ pub fn chat_stream(
     Ok(full)
 }
 
+/// Respuesta entera en JSON, obligada por el esquema (decisión 022).
+pub fn chat_json(
+    server: &Server,
+    system: &str,
+    user: &str,
+    schema: &Value,
+    max_tokens: u32,
+) -> Result<String, String> {
+    let body = json!({
+        "messages": [
+            { "role": "system", "content": system },
+            { "role": "user", "content": user }
+        ],
+        "temperature": 0,
+        "max_tokens": max_tokens,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": { "name": "salida", "schema": schema }
+        },
+        "chat_template_kwargs": { "enable_thinking": false }
+    });
+    let v = post(
+        server,
+        "/v1/chat/completions",
+        &body,
+        Duration::from_secs(600),
+    )?;
+    v["choices"][0]["message"]["content"]
+        .as_str()
+        .map(str::to_string)
+        .ok_or_else(|| "el motor no devolvió texto".to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -346,5 +379,34 @@ mod tests {
         let answer = chat_stream(&engines.chat, &system, &user, |_| true).unwrap();
         println!("sin respuesta: {answer}");
         assert!(ask::is_not_found(&answer), "inventó: {answer}");
+
+        // Propuesta de conceptos con la gramática del esquema.
+        use kaizu_core::concepts::{self, Fragment, Part};
+        let part = Part {
+            index: 0,
+            section_id: None,
+            title: "Capítulo 1. Protocolos".into(),
+            fragments: sources
+                .iter()
+                .map(|s| Fragment {
+                    n: s.n,
+                    chunk_id: s.chunk_id,
+                    page: s.page,
+                    text: s.text.clone(),
+                })
+                .collect(),
+        };
+        let raw = chat_json(
+            &engines.chat,
+            &concepts::system_prompt(4),
+            &concepts::user_prompt("Redes", &part),
+            &concepts::schema(&part, 4),
+            1400,
+        )
+        .unwrap();
+        println!("conceptos: {raw}");
+        let out = concepts::validate(&raw, &part, 4).expect("salida válida");
+        assert!(!out.concepts.is_empty());
+        assert!(!out.summary.is_empty());
     }
 }

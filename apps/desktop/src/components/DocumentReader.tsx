@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   documentBlocks,
@@ -9,6 +9,7 @@ import {
   type StoredBlock,
   type StoredSection,
 } from "../lib/backend";
+import { byChapter, conceptsByBlock, conceptsOnPage, type Concept } from "../lib/concepts";
 import { snippetParts } from "../lib/highlight";
 import { BlockText } from "./BlockText";
 import { PdfPages, type Target } from "./PdfPages";
@@ -28,8 +29,13 @@ interface Props {
   goal: ReaderGoal | null;
   onBack: () => void;
   /** A dónde vuelve el botón de atrás. */
-  backTo?: "library" | "ask";
+  backTo?: "library" | "ask" | "study";
+  /** Conceptos aprobados del documento: las estrellas de este planeta. */
+  concepts?: Concept[];
+  onOpenStar?: (conceptId: number) => void;
 }
+
+type Side = "contents" | "stars";
 
 type Mode = "pages" | "text";
 
@@ -45,7 +51,7 @@ function readNight(): boolean {
 
 /** Lector de un documento: páginas del PDF o texto corrido, con índice y búsqueda. */
 export const DocumentReader = forwardRef<DocumentReaderHandle, Props>(function DocumentReader(
-  { doc, goal, onBack, backTo = "library" },
+  { doc, goal, onBack, backTo = "library", concepts = [], onOpenStar },
   ref,
 ) {
   const { t } = useTranslation();
@@ -58,6 +64,12 @@ export const DocumentReader = forwardRef<DocumentReaderHandle, Props>(function D
   const [hits, setHits] = useState<SearchHit[] | null>(null);
   const [target, setTarget] = useState<Target | null>(null);
   const [page, setPage] = useState<{ page: number; pages: number } | null>(null);
+  const [side, setSide] = useState<Side>("contents");
+  const onThisPage = useMemo(
+    () => (page && mode === "pages" ? conceptsOnPage(concepts, page.page) : new Set<number>()),
+    [concepts, page, mode],
+  );
+  const starts = useMemo(() => conceptsByBlock(concepts), [concepts]);
   const seq = useRef(0);
   const scroll = useRef<HTMLDivElement>(null);
   const findRef = useRef<HTMLInputElement>(null);
@@ -138,6 +150,13 @@ export const DocumentReader = forwardRef<DocumentReaderHandle, Props>(function D
     else go({ block: h.block ?? undefined, page: h.page ?? undefined });
   }
 
+  function openConcept(c: Concept) {
+    const s = c.sources[0];
+    if (!s) return;
+    if (mode === "pages" && s.page) go({ page: s.page });
+    else go({ block: s.blockStart ?? undefined, page: s.page ?? undefined });
+  }
+
   function openSection(s: StoredSection) {
     if (mode === "pages" && s.page) go({ page: s.page });
     else go({ block: s.block ?? undefined, page: s.page ?? undefined });
@@ -146,13 +165,13 @@ export const DocumentReader = forwardRef<DocumentReaderHandle, Props>(function D
   return (
     <main className="doc-reader" aria-labelledby="doc-title">
       <header className="doc-toolbar">
-        <button type="button" className="ghost-button" aria-label={t(backTo === "ask" ? "reader.backAskLabel" : "reader.backLabel")}
+        <button type="button" className="ghost-button" aria-label={t(backTo === "ask" ? "reader.backAskLabel" : backTo === "study" ? "reader.backStudyLabel" : "reader.backLabel")}
           onClick={onBack}
         >
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span>{t(backTo === "ask" ? "reader.backAsk" : "reader.back")}</span>
+          <span>{t(backTo === "ask" ? "reader.backAsk" : backTo === "study" ? "reader.backStudy" : "reader.back")}</span>
         </button>
         <h1 id="doc-title" ref={headingRef} tabIndex={-1}>
           {doc.title}
@@ -232,6 +251,56 @@ export const DocumentReader = forwardRef<DocumentReaderHandle, Props>(function D
               </ul>
             </div>
           ) : (
+            <>
+            {concepts.length > 0 && (
+              <div className="segmented side-tabs" role="group" aria-label={t("reader.sideLabel")}>
+                <button type="button" aria-pressed={side === "contents"} onClick={() => setSide("contents")}>
+                  {t("reader.contents")}
+                </button>
+                <button type="button" aria-pressed={side === "stars"} onClick={() => setSide("stars")}>
+                  {t("reader.stars", { count: concepts.length })}
+                </button>
+              </div>
+            )}
+            {side === "stars" && concepts.length > 0 ? (
+              <div className="side-list star-side">
+                <p className="side-title" aria-live="polite">
+                  {mode === "pages" && page
+                    ? t("reader.starsOnPage", { count: onThisPage.size, page: page.page })
+                    : t("reader.starsLead")}
+                </p>
+                {byChapter(concepts).map((g) => (
+                  <div key={g.chapter} className="star-group">
+                    <p className="star-chapter">{g.chapter}</p>
+                    <ul>
+                      {g.items.map((c) => (
+                        <li key={c.id} className="star-row" data-here={onThisPage.has(c.id)}>
+                          <button type="button" className="toc-item" onClick={() => openConcept(c)}>
+                            <span className="star-glyph" aria-hidden="true" />
+                            <span>{c.name}</span>
+                            {c.sources[0]?.page != null && <span className="toc-page">{c.sources[0].page}</span>}
+                          </button>
+                          {onOpenStar && (
+                            <button
+                              type="button"
+                              className="icon-button star-jump"
+                              aria-label={t("reader.showStar", { name: c.name })}
+                              title={t("reader.showStar", { name: c.name })}
+                              onClick={() => onOpenStar(c.id)}
+                            >
+                              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                                <circle cx="8" cy="8" r="2.4" fill="currentColor" />
+                                <circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                              </svg>
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            ) : (
             <nav className="side-list" aria-label={t("reader.contents")}>
               <p className="side-title">{t("reader.contents")}</p>
               {sections.length === 0 ? (
@@ -249,6 +318,8 @@ export const DocumentReader = forwardRef<DocumentReaderHandle, Props>(function D
                 </ul>
               )}
             </nav>
+            )}
+            </>
           )}
         </aside>
 
@@ -270,7 +341,7 @@ export const DocumentReader = forwardRef<DocumentReaderHandle, Props>(function D
             <p className="muted doc-message">{t("reader.loading")}</p>
           ) : (
             <article className="doc-text">
-              <BlockText blocks={blocks} query={query} target={target} />
+              <BlockText blocks={blocks} query={query} target={target} starts={starts} onStar={onOpenStar} />
             </article>
           )}
         </div>

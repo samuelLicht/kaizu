@@ -1806,12 +1806,13 @@ dependencies = [
 
 [[package]]
 name = "kaizu-core"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "log",
  "quick-xml",
  "rusqlite",
  "serde",
+ "serde_json",
  "sha2",
  "tempfile",
  "thiserror 2.0.21",
@@ -1820,7 +1821,7 @@ dependencies = [
 
 [[package]]
 name = "kaizu-desktop"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "kaizu-core",
  "log",

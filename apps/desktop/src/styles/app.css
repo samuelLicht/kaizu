@@ -2056,3 +2056,466 @@ mark {
     animation: none;
   }
 }
+
+/* ---------- Estrellas: los conceptos ---------- */
+
+.concept-star {
+  cursor: pointer;
+  outline: none;
+  transition: opacity var(--t-base) var(--ease-out);
+}
+
+.star-hit {
+  fill: transparent;
+}
+
+/* Sin repasar: solo el contorno. Repasada: rellena según lo que recuerdas. */
+.star-dot {
+  fill: var(--u-bg);
+  fill-opacity: 1;
+  stroke: var(--u-text);
+  stroke-width: 1.2;
+  transition:
+    r var(--t-fast) var(--ease-out),
+    stroke var(--t-fast) var(--ease-out);
+}
+
+.concept-star[data-studied="true"] .star-dot {
+  fill: var(--u-accent);
+  stroke: var(--u-accent);
+}
+
+.concept-star:hover .star-dot,
+.concept-star:focus-visible .star-dot {
+  stroke: var(--u-accent);
+  stroke-width: 2;
+}
+
+.concept-star[data-selected="true"] .star-dot {
+  fill: var(--u-accent);
+  stroke: var(--u-text);
+  stroke-width: 2;
+}
+
+.concept-star:focus-visible .star-hit {
+  stroke: var(--u-accent);
+  stroke-width: 1.5;
+}
+
+.universe[data-has-selection="true"] .concept-star:not([data-active-planet="true"]) {
+  opacity: 0.35;
+}
+
+/* ---------- Conceptos en el panel ---------- */
+
+.panel-note {
+  margin: 0 0 var(--s-3);
+  font-size: var(--fs-14);
+  line-height: var(--lh-ui);
+  color: var(--r-text-2);
+}
+
+.concepts-box .button-row {
+  margin-top: var(--s-3);
+}
+
+.concepts-box .primary-button,
+.concepts-box .secondary-button,
+.concepts-box .ghost-button {
+  height: 36px;
+}
+
+.concepts-progress {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.concept-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--r-highlight);
+  overflow: hidden;
+}
+
+.concept-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--r-accent);
+  transition: width var(--t-slow) var(--ease-out);
+}
+
+.concept-panel .kicker-link {
+  display: inline-block;
+  margin-bottom: var(--s-2);
+  font-size: var(--fs-12);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--r-accent);
+}
+
+.concept-panel .kicker-link:hover {
+  text-decoration: underline;
+}
+
+.concept-definition {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-18);
+  line-height: var(--lh-read);
+}
+
+.concept-form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.concept-form label,
+.review-fields {
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--fs-14);
+  color: var(--r-text-2);
+}
+
+.concept-form input,
+.concept-form textarea,
+.review-name,
+.review-def {
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--r-border);
+  border-radius: var(--radius-s);
+  background: var(--r-bg);
+  color: var(--r-text);
+  font: inherit;
+  font-size: var(--fs-16);
+  line-height: var(--lh-ui);
+  resize: vertical;
+}
+
+.concept-form input:focus-visible,
+.concept-form textarea:focus-visible,
+.review-name:focus-visible,
+.review-def:focus-visible {
+  outline: 2px solid var(--r-accent);
+  outline-offset: 0;
+  border-color: transparent;
+}
+
+.source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-links .secondary-button {
+  height: 36px;
+  padding: 0 var(--s-4);
+  color: var(--r-text);
+  border-color: var(--r-border);
+}
+
+/* ---------- Revisión y guías ---------- */
+
+.review-view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--r-bg);
+  color: var(--r-text);
+}
+
+.review-inner {
+  max-width: 76ch;
+  margin: 0 auto;
+  padding: calc(var(--topbar-h) + var(--s-6)) var(--s-6) var(--s-8);
+}
+
+.review-inner > .ghost-button {
+  margin: 0 0 var(--s-5) calc(-1 * var(--s-3));
+}
+
+.review-inner h1 {
+  margin: 0 0 var(--s-3);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--fs-34);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.review-inner h1:focus {
+  outline: none;
+}
+
+.review-lead {
+  margin: 0 0 var(--s-6);
+  font-size: var(--fs-16);
+  line-height: var(--lh-ui);
+  color: var(--r-text-2);
+}
+
+.review-chapter {
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--r-border);
+}
+
+.review-chapter + .review-chapter {
+  margin-top: var(--s-6);
+}
+
+.review-chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+
+.review-chapter h2,
+.guide-chapter {
+  margin: 0;
+  font-size: var(--fs-18);
+  font-weight: 600;
+}
+
+.review-chapter-head .secondary-button {
+  height: 36px;
+  color: var(--r-text);
+  border-color: var(--r-border);
+}
+
+.review-list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--r-border);
+  border-radius: var(--radius-m);
+  background: var(--r-surface);
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.review-item[data-busy="true"] {
+  opacity: 0.6;
+}
+
+.review-name {
+  font-weight: 600;
+}
+
+.review-def {
+  font-family: var(--font-serif);
+}
+
+.review-pages {
+  margin: var(--s-1) 0 0;
+  font-size: var(--fs-14);
+  color: var(--r-text-2);
+}
+
+.review-actions {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+}
+
+.review-actions .primary-button,
+.review-actions .ghost-button {
+  height: 36px;
+}
+
+.review-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+  padding: var(--s-6) 0;
+  color: var(--r-text-2);
+}
+
+.guide-tabs {
+  margin-bottom: var(--s-6);
+}
+
+.summary-list {
+  display: grid;
+  gap: var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: part;
+}
+
+.summary-list li {
+  counter-increment: part;
+}
+
+.summary-list h2 {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-18);
+  font-weight: 600;
+}
+
+.summary-list h2::before {
+  content: counter(part) ". ";
+  color: var(--r-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-list p {
+  margin: 0 0 var(--s-2);
+  font-family: var(--font-serif);
+  font-size: var(--fs-18);
+  line-height: var(--lh-read);
+}
+
+.guide-chapter {
+  margin-bottom: var(--s-4);
+}
+
+.guide-concepts {
+  display: grid;
+  gap: var(--s-5);
+  margin: 0;
+}
+
+.guide-concepts dd {
+  margin: var(--s-1) 0 0;
+}
+
+.guide-concepts dd p {
+  margin: 0 0 var(--s-2);
+  font-family: var(--font-serif);
+  font-size: var(--fs-16);
+  line-height: var(--lh-read);
+}
+
+.star-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-16);
+  font-weight: 600;
+  color: var(--r-text);
+  text-decoration: none;
+}
+
+.star-link:hover {
+  color: var(--r-accent);
+  text-decoration: underline;
+}
+
+.star-glyph {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  color: var(--r-accent);
+}
+
+/* ---------- Estrellas en el lector ---------- */
+
+.side-tabs {
+  margin: var(--s-3) var(--s-3) 0;
+}
+
+.side-tabs button {
+  flex: 1;
+}
+
+.star-group + .star-group {
+  margin-top: var(--s-3);
+}
+
+.star-chapter {
+  margin: var(--s-2) var(--s-2) var(--s-1);
+  font-size: var(--fs-12);
+  color: var(--r-text-2);
+}
+
+.star-row {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-s);
+}
+
+.star-row .toc-item {
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.star-row .toc-page {
+  margin-left: auto;
+}
+
+.star-row[data-here="true"] {
+  background: var(--r-highlight);
+}
+
+.star-row[data-here="true"] .star-glyph {
+  background: var(--r-accent);
+}
+
+.star-jump {
+  flex: none;
+  color: var(--r-text-2);
+}
+
+.block-stars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 calc(-1 * var(--s-2));
+}
+
+.block-star {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 2px var(--s-3);
+  border: 1px solid var(--r-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--r-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.block-star:hover:not(:disabled) {
+  border-color: var(--r-accent);
+  color: var(--r-text);
+}
+
+.block-star:disabled {
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .review-item {
+    grid-template-columns: 1fr;
+  }
+
+  .review-actions {
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+}

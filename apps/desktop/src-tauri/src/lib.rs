@@ -84,6 +84,7 @@ pub fn run() {
             library::clean_staging(app.handle());
             ai::start_idle_watch(app.handle().clone());
             ai::resume_indexing(app.handle());
+            ai::concepts::resume(app.handle());
             show_main_window(app.handle());
             Ok(())
         })
@@ -108,6 +109,14 @@ pub fn run() {
             ai::ai_install,
             ai::ai_cancel,
             ai::ai_ask,
+            ai::concepts::concepts_state,
+            ai::concepts::concepts_propose,
+            ai::concepts::concepts_pause,
+            ai::concepts::proposal_approve,
+            ai::concepts::proposal_reject,
+            ai::concepts::concept_update,
+            ai::concepts::concept_delete,
+            ai::concepts::part_summaries,
         ])
         .build(tauri::generate_context!())
         .expect("no se pudo iniciar Kaizu")

@@ -2,10 +2,12 @@
 //! tus documentos con citas. Todo corre en tu equipo; nada sale a internet
 //! salvo la descarga del motor y de los modelos, que pides tú.
 
+pub mod concepts;
 mod engine;
 pub mod hardware;
 mod setup;
 
+use std::collections::HashSet;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -112,6 +114,8 @@ pub struct AiRuntime {
     engines: Mutex<Option<Engines>>,
     indexing: AtomicBool,
     index_error: Mutex<Option<String>>,
+    proposing: AtomicBool,
+    pauses: Mutex<HashSet<i64>>,
 }
 
 impl AiRuntime {
@@ -138,6 +142,8 @@ impl AiRuntime {
             engines: Mutex::new(None),
             indexing: AtomicBool::new(false),
             index_error: Mutex::new(None),
+            proposing: AtomicBool::new(false),
+            pauses: Mutex::new(HashSet::new()),
         }
     }
 
@@ -146,6 +152,26 @@ impl AiRuntime {
             ram_bytes: self.ram_bytes,
             vram_bytes: self.gpu.as_ref().map(|g| g.vram_bytes),
         }
+    }
+
+    fn request_pause(&self, document_id: i64) {
+        if let Ok(mut p) = self.pauses.lock() {
+            p.insert(document_id);
+        }
+    }
+
+    fn clear_pause(&self, document_id: i64) {
+        if let Ok(mut p) = self.pauses.lock() {
+            p.remove(&document_id);
+        }
+    }
+
+    /// True si pediste pausar ese documento; la pausa se consume.
+    fn take_pause(&self, document_id: i64) -> bool {
+        self.pauses
+            .lock()
+            .map(|mut p| p.remove(&document_id))
+            .unwrap_or(false)
     }
 
     fn installed(&self) -> bool {
@@ -195,7 +221,7 @@ impl AiRuntime {
 
     /// Apaga el motor si lleva un rato sin uso.
     fn stop_if_idle(&self) {
-        if self.indexing.load(Ordering::SeqCst) {
+        if self.indexing.load(Ordering::SeqCst) || self.proposing.load(Ordering::SeqCst) {
             return;
         }
         if let Ok(mut guard) = self.engines.try_lock() {
@@ -382,6 +408,7 @@ pub fn ai_install(app: AppHandle, state: State<'_, AppState>) -> CmdResult<()> {
         if result.is_ok() {
             log::info!("IA local instalada");
             kick_indexing(&app);
+            concepts::kick(&app);
         }
         let _ = app.emit("ai-setup-done", ());
     });

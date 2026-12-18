@@ -30,7 +30,10 @@ Kaizu elige solo; no hay selector manual. Antes de descargar muestra el tamaño 
 5. Una cita que no corresponde a un fragmento entregado se descarta y se avisa.
 
 ## Propuesta de conceptos y tarjetas
-- Por capítulo, con un tope (por ejemplo 12) para no llenar el universo de ruido.
+- Por partes: cada capítulo principal, partido en trozos si no cabe en el contexto del modelo (unos 16 000 caracteres con 9B y 4B, 6 000 con 2B). Cada fragmento va numerado con su página.
+- Tope de conceptos por parte (entre 2 y 6) para que un documento quede cerca de 48 estrellas y no se llene el universo de ruido.
+- Cada parte devuelve también un resumen corto, que arma la guía Resumen.
+- Se trabaja en segundo plano, un documento a la vez; el avance se guarda por parte, así que se puede pausar o cerrar Kaizu y seguir después.
 - Salida en JSON validado contra un esquema (gramática del motor cuando esté disponible). Si no valida, se reintenta una vez y si no, se marca el error.
 - Cada concepto lleva los fragmentos que lo respaldan. Nada entra al universo sin tu aprobación.
 

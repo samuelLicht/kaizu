@@ -40,9 +40,11 @@ flowchart LR
 | chunks | fragmentos de texto con documento, sección y página inicial y final |
 | chunks_fts | índice FTS5 (búsqueda por palabras, BM25) |
 | chunk_vectors | vectores de los fragmentos, 1024 números por fragmento (decisión 029) |
-| disciplines / modules / concepts | planetas, satélites y estrellas |
+| concepts | estrellas: conceptos aprobados, con su documento y capítulo (decisión 030) |
 | concept_sources | qué fragmentos respaldan cada concepto |
 | proposals | conceptos y tarjetas propuestos por la IA, pendientes de tu aprobación |
+| concept_jobs | lectura de cada documento por partes: estado, parte siguiente y total |
+| part_summaries | resumen de cada parte, para la guía Resumen |
 | cards / reviews | flashcards y su historial FSRS |
 | layout | posición guardada de cada cuerpo del universo |
 | jobs | trabajos de IA, su estado y su error |
@@ -71,9 +73,10 @@ sequenceDiagram
 El documento se puede leer y buscar por palabras apenas termina la extracción; la IA trabaja después, en cola, y se puede pausar.
 
 ## Universo
-- Posiciones estables: planetas en anillo, satélites alrededor, estrellas con un acomodo de fuerzas (d3-force-3d) calculado una vez y guardado. Un concepto nuevo no mueve a los demás.
-- Dibujo bajo demanda (`frameloop="demand"`), estrellas con instancing, tope de cuadros por segundo, pausa cuando la ventana no se ve.
-- Vista 2D con el mismo acomodo proyectado; se activa sola si no hay WebGL2, si el rendimiento cae o en modo de bajo consumo.
+- Se dibuja en 2D con SVG (decisión 031): cada documento es un planeta en su órbita, sus secciones principales son lunas y sus conceptos aprobados son estrellas en una espiral alrededor del planeta.
+- Posiciones estables: el lugar de cada estrella depende solo de su orden, así que un concepto nuevo no mueve a los demás.
+- Todo se alcanza con teclado: Tab recorre los planetas y, con un planeta abierto, sus estrellas.
+- Una estrella sin repasar se ve solo con su contorno; en la fase 4 se rellena según la probabilidad de recordarla.
 
 ## Detección de equipo
 RAM y núcleos con `sysinfo`; tarjetas gráficas de cualquier marca y su memoria con DXGI (NOVA solo veía NVIDIA). Espacio libre en disco antes de descargar.

@@ -1,6 +1,6 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { SKY, placePlanets, shortLabel, type Planet } from "../lib/planets";
+import { SKY, placePlanets, placeStars, shortLabel, type Planet } from "../lib/planets";
 import { backgroundStars } from "../lib/stars";
 
 interface Props {
@@ -12,6 +12,10 @@ interface Props {
   onHideExample: () => void;
   canImport: boolean;
   onImport: () => void;
+  /** Conceptos aprobados de cada planeta, en orden. */
+  stars?: Map<string, { id: number; name: string; level?: number | null }[]>;
+  selectedStar?: number | null;
+  onSelectStar?: (id: number) => void;
 }
 
 export function UniverseView({
@@ -23,11 +27,26 @@ export function UniverseView({
   onHideExample,
   canImport,
   onImport,
+  stars,
+  selectedStar = null,
+  onSelectStar,
 }: Props) {
   const { t } = useTranslation();
-  const stars = useMemo(() => backgroundStars(180), []);
+  const sky = useMemo(() => backgroundStars(180), []);
   const placed = useMemo(() => placePlanets(planets), [planets]);
   const [showWeb, setShowWeb] = useState(false);
+  const placedStars = useMemo(
+    () =>
+      placed.flatMap((p) => {
+        const list = stars?.get(p.id) ?? [];
+        return placeStars(
+          p,
+          list.map((c) => c.id),
+        ).map((s, i) => ({ ...s, name: list[i]!.name, level: list[i]!.level ?? null }));
+      }),
+    [placed, stars],
+  );
+  const activePlanet = selectedId ?? placedStars.find((s) => s.id === selectedStar)?.planetId ?? null;
 
   function onPlanetKey(e: KeyboardEvent<SVGGElement>, id: string) {
     if (e.key === "Enter" || e.key === " ") {
@@ -37,9 +56,13 @@ export function UniverseView({
   }
 
   return (
-    <section className="universe" aria-label={t("universe.label")} data-has-selection={selectedId !== null}>
+    <section
+      className="universe"
+      aria-label={t("universe.label")}
+      data-has-selection={selectedId !== null || selectedStar !== null}
+    >
       <svg className="universe-sky" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        {stars.map((s, i) => (
+        {sky.map((s, i) => (
           <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="var(--u-text)" opacity={s.opacity} />
         ))}
       </svg>
@@ -103,6 +126,48 @@ export function UniverseView({
               </text>
             </g>
           ))}
+          {placedStars.length > 0 && (
+            <g className="concept-stars" role="group" aria-label={t("universe.stars")}>
+              {placedStars.map((s) => {
+                const focusable = s.planetId === activePlanet;
+                const studied = s.level !== null;
+                return (
+                  <g
+                    key={s.id}
+                    className="concept-star"
+                    data-active-planet={focusable}
+                    data-selected={selectedStar === s.id}
+                    data-studied={studied}
+                    role="button"
+                    tabIndex={focusable ? 0 : -1}
+                    aria-label={
+                      studied
+                        ? t("universe.starLevel", { name: s.name, percent: Math.round((s.level ?? 0) * 100) })
+                        : t("universe.starNew", { name: s.name })
+                    }
+                    aria-pressed={selectedStar === s.id}
+                    onClick={() => onSelectStar?.(s.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onSelectStar?.(s.id);
+                      }
+                    }}
+                  >
+                    <circle className="star-hit" cx={s.x} cy={s.y} r={7} />
+                    <circle
+                      className="star-dot"
+                      cx={s.x}
+                      cy={s.y}
+                      r={s.r + (studied ? (s.level ?? 0) * 1.6 : 0)}
+                      style={studied ? { fillOpacity: 0.25 + 0.75 * (s.level ?? 0) } : undefined}
+                    />
+                    <title>{s.name}</title>
+                  </g>
+                );
+              })}
+            </g>
+          )}
         </svg>
       )}
 

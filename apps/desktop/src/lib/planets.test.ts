@@ -1,4 +1,4 @@
-import { EXAMPLE_PLANETS, MAX_LABEL, SKY, documentPlanets, placePlanets, shortLabel } from "./planets";
+import { EXAMPLE_PLANETS, MAX_LABEL, SKY, documentPlanets, placePlanets, placeStars, shortLabel } from "./planets";
 
 describe("placePlanets", () => {
   const placed = placePlanets(EXAMPLE_PLANETS);
@@ -77,5 +77,18 @@ describe("shortLabel", () => {
     const label = shortLabel("Práctica · Almacén de productos · DevOps");
     expect([...label].length).toBeLessThanOrEqual(MAX_LABEL);
     expect(label).toBe("Práctica · Almacén de…");
+  });
+});
+
+describe("placeStars", () => {
+  it("pone cada estrella fuera del planeta y siempre en el mismo sitio", () => {
+    const [planet] = placePlanets(EXAMPLE_PLANETS);
+    const a = placeStars(planet!, [1, 2, 3, 4]);
+    const b = placeStars(planet!, [1, 2, 3, 4, 5]);
+    expect(b.slice(0, 4)).toEqual(a);
+    for (const s of a) {
+      const d = Math.hypot(s.x - planet!.x, (s.y - planet!.y) / 0.8);
+      expect(d).toBeGreaterThan(planet!.r + 20);
+    }
   });
 });

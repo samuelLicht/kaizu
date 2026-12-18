@@ -106,7 +106,14 @@ pub struct Release {
 /// Elige el lanzamiento más reciente que tenga el archivo y su huella.
 pub fn pick_release(json: &serde_json::Value, suffix: &str) -> Option<Release> {
     json.as_array()?.iter().find_map(|r| {
-        if r["draft"].as_bool().unwrap_or(false) || r["prerelease"].as_bool().unwrap_or(false) {
+        // llama.cpp publica cada compilación (b12887, b12888…) como "prerelease",
+        // así que esas se aceptan; cualquier otra versión previa no.
+        let tag = r["tag_name"].as_str()?;
+        let build =
+            tag.len() > 1 && tag.starts_with('b') && tag[1..].chars().all(|c| c.is_ascii_digit());
+        if r["draft"].as_bool().unwrap_or(false)
+            || (r["prerelease"].as_bool().unwrap_or(false) && !build)
+        {
             return None;
         }
         r["assets"].as_array()?.iter().find_map(|a| {
@@ -123,7 +130,7 @@ pub fn pick_release(json: &serde_json::Value, suffix: &str) -> Option<Release> {
                 return None;
             }
             Some(Release {
-                tag: r["tag_name"].as_str()?.to_string(),
+                tag: tag.to_string(),
                 name: name.to_string(),
                 url: url.to_string(),
                 size: a["size"].as_u64().unwrap_or(0),
@@ -368,14 +375,20 @@ mod tests {
         let sha = "a".repeat(64);
         let json = serde_json::json!([
             { "tag_name": "v1.2.0", "draft": false, "assets": [{ "name": "nightly-tag.txt" }] },
+            // Una versión previa que no es una compilación numerada no se usa.
+            { "tag_name": "v2.0.0-rc1", "prerelease": true, "assets": [
+                { "name": "llama-rc-bin-win-cpu-x64.zip", "size": 1, "digest": format!("sha256:{sha}"),
+                  "browser_download_url": "https://github.com/ggml-org/llama.cpp/releases/download/v2.0.0-rc1/llama-rc-bin-win-cpu-x64.zip" }
+            ]},
             { "tag_name": "b2", "draft": true, "assets": [] },
-            { "tag_name": "b1", "draft": false, "assets": [
+            // Así publica llama.cpp sus compilaciones: como prerelease.
+            { "tag_name": "b1", "draft": false, "prerelease": true, "assets": [
                 { "name": "llama-b1-bin-win-vulkan-x64.zip", "size": 10,
                   "browser_download_url": "https://github.com/ggml-org/llama.cpp/releases/download/b1/llama-b1-bin-win-vulkan-x64.zip" },
                 { "name": "llama-b1-bin-win-cpu-x64.zip", "size": 5, "digest": format!("sha256:{sha}"),
                   "browser_download_url": "https://github.com/ggml-org/llama.cpp/releases/download/b1/llama-b1-bin-win-cpu-x64.zip" }
             ]},
-            { "tag_name": "b0", "draft": false, "assets": [
+            { "tag_name": "b0", "draft": false, "prerelease": true, "assets": [
                 { "name": "llama-b0-bin-win-vulkan-x64.zip", "size": 9, "digest": format!("sha256:{sha}"),
                   "browser_download_url": "https://github.com/ggml-org/llama.cpp/releases/download/b0/llama-b0-bin-win-vulkan-x64.zip" }
             ]}

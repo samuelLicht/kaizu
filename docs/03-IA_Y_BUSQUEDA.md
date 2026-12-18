@@ -10,7 +10,7 @@
 Formato GGUF cuantizado. Se descargan de Hugging Face, sin cuenta, solo cuando pulsas el botón que muestra el tamaño total. Cada archivo tiene su SHA-256 fijo en el código; si no coincide, se borra.
 
 ## Motor
-llama-server de llama.cpp (MIT), en su versión Vulkan si hay tarjeta de video o en la de solo procesador si no. Kaizu busca la versión estable más reciente en los lanzamientos de GitHub de ggml-org/llama.cpp, toma el zip de Windows que corresponde y lo acepta solo si GitHub publica su SHA-256 y el archivo coincide. Las descargas usan el curl que trae Windows y siguen donde quedaron si se cortan.
+llama-server de llama.cpp (MIT), en su versión Vulkan si hay tarjeta de video o en la de solo procesador si no. Kaizu busca la compilación más reciente (las que llama.cpp publica como b12887, b12888…) en los lanzamientos de GitHub de ggml-org/llama.cpp, toma el zip de Windows que corresponde y lo acepta solo si GitHub publica su SHA-256 y el archivo coincide. Las descargas usan el curl que trae Windows y siguen donde quedaron si se cortan.
 
 Corren dos procesos en 127.0.0.1, en puertos libres al azar y con una clave nueva en cada arranque: uno para vectores y otro para respuestas. Se apagan tras 10 minutos sin uso y al cerrar Kaizu. Sus registros quedan en la carpeta `ia/registros` de los datos de Kaizu.
 

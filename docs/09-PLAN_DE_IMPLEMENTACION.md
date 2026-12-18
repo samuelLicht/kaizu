@@ -15,7 +15,7 @@ Fases cortas, cada una usable sola y sin fechas. Al final de cada fase: pruebas 
 ## Estado
 - Fase 0: lista.
 - Fase 1: lista y probada en el equipo de referencia. Importa PDF y DOCX desde el botón o arrastrando archivos, guarda una copia por su huella SHA-256 (un archivo repetido no se importa dos veces), lee el PDF por páginas con modo noche o como texto corrido, muestra el índice, busca por palabras en todo (Ctrl+K) y dentro del documento (Ctrl+F), y pinta cada documento como un planeta con sus secciones como lunas.
-- Fase 2: construida, falta probarla en el equipo de referencia. La pestaña Preguntar muestra la tarjeta de video, el modelo elegido y el tamaño, y descarga el motor y los modelos solo al pulsar el botón, con avance por paso, pausa y verificación de huella. Después calcula los vectores en segundo plano y responde con citas que abren el lector en la página. También se puede preguntar a un solo documento desde su planeta. El flujo del motor (vectores, clave, respuesta por partes, citas y "No lo encuentro") se probó con el modelo 2B en procesador.
+- Fase 2: lista y probada en el equipo de referencia (versión 0.3.1). La pestaña Preguntar muestra la tarjeta de video, el modelo elegido y el tamaño, y descarga el motor y los modelos solo al pulsar el botón, con avance por paso, pausa y verificación de huella. Después calcula los vectores en segundo plano y responde con citas que abren el lector en la página. También se puede preguntar a un solo documento desde su planeta. El flujo del motor (vectores, clave, respuesta por partes, citas y "No lo encuentro") se probó con el modelo 2B en procesador.
 
 ## Repositorio y commits
 - Repositorio: samuelLicht/kaizu, público, con licencia MIT.

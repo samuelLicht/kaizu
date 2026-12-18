@@ -49,7 +49,7 @@ function token(name: string, fallback: string): string {
 }
 
 /** El nombre del planeta como textura, en una o dos líneas. */
-function labelTexture(name: string, color: string): { map: CanvasTexture; aspect: number } {
+function labelTexture(name: string, color: string): { map: CanvasTexture; aspect: number; height: number } {
   const lines = labelLines(name);
   const size = 44;
   const canvas = document.createElement("canvas");
@@ -72,7 +72,7 @@ function labelTexture(name: string, color: string): { map: CanvasTexture; aspect
   });
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
-  return { map, aspect: canvas.width / canvas.height };
+  return { map, aspect: canvas.width / canvas.height, height: canvas.height };
 }
 
 /** Un círculo sobre el plano, para dibujar una órbita. */
@@ -167,7 +167,8 @@ function PlanetBody({
   const light = token(`--planet-${planet.hue}-light`, "#c9bbff");
   const label = useMemo(() => labelTexture(planet.name, text), [planet.name, text]);
   useEffect(() => () => label.map.dispose(), [label]);
-  const labelHeight = 26;
+  // Los nombres miden lo mismo en pantalla, estén cerca o lejos.
+  const labelHeight = label.height * 0.0004;
   const click = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > CLICK_SLOP) return;
     e.stopPropagation();
@@ -205,11 +206,12 @@ function PlanetBody({
         );
       })}
       <sprite
-        position={[pos.x, pos.y - planet.r - labelHeight / 2 - 10, pos.z]}
+        position={[pos.x, pos.y - planet.r - 6, pos.z]}
+        center={[0.5, 1]}
         scale={[labelHeight * label.aspect, labelHeight, 1]}
         onClick={click}
       >
-        <spriteMaterial map={label.map} transparent depthWrite={false} />
+        <spriteMaterial map={label.map} transparent depthWrite={false} sizeAttenuation={false} />
       </sprite>
     </group>
   );
@@ -218,7 +220,6 @@ function PlanetBody({
 export default function Universe3D({ planets, stars, selectedId, selectedStar, onSelect, onSelectStar, controls }: Props) {
   const accent = token("--u-accent", "#b9a6ff");
   const text = token("--u-text", "#e6e1fa");
-  const border = token("--u-border", "#2b2550");
   const glow = useMemo(() => glowTexture(), []);
   const byId = useMemo(() => new Map(planets.map((p) => [p.id, p])), [planets]);
   const orbits = useMemo(() => planets.map((p) => ({ id: p.id, geometry: circle(p.orbitRx) })), [planets]);
@@ -255,7 +256,7 @@ export default function Universe3D({ planets, stars, selectedId, selectedStar, o
 
       {orbits.map((o) => (
         <lineLoop key={`orbit-${o.id}`} geometry={o.geometry}>
-          <lineBasicMaterial color={border} transparent opacity={0.8} />
+          <lineBasicMaterial color={text} transparent opacity={0.16} />
         </lineLoop>
       ))}
 

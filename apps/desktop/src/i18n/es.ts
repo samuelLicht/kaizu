@@ -31,7 +31,7 @@ export const es = {
     view: "Vista del universo",
     view3d: "Ver el universo en 3D",
     loading3d: "Preparando la vista 3D…",
-    hint3d: "Haz clic en un planeta para abrir sus guías. Arrastra para girar, usa la rueda para acercar y el clic derecho para moverte.",
+    hint3d: "Haz clic en un planeta para abrir sus guías. Arrastra para girar y usa la rueda para acercar.",
     zoomIn: "Acercar (+)",
     zoomOut: "Alejar (-)",
     fit: "Ver todo el universo (0)",

@@ -185,6 +185,14 @@ fn output(name: &str, args: &[&str], dir: &Path) -> CmdResult<String> {
     }
 }
 
+/// Una línea que explica el fallo, no el aviso genérico de pnpm al final.
+pub fn is_error_line(line: &str) -> bool {
+    let lower = line.to_lowercase();
+    lower.contains("error")
+        && !lower.contains("elifecycle")
+        && !lower.contains("err_pnpm_recursive")
+}
+
 pub fn last_line(text: &str) -> String {
     let line = text
         .lines()
@@ -255,13 +263,6 @@ pub fn is_newer(a: &str, b: &str) -> bool {
             .collect()
     };
     parts(a) > parts(b)
-}
-
-pub fn touched(changed: &str, paths: &[&str]) -> bool {
-    changed
-        .lines()
-        .map(str::trim)
-        .any(|line| paths.contains(&line))
 }
 
 /// El instalador más nuevo, hecho después de `since`.
@@ -462,26 +463,34 @@ fn run(app: &AppHandle) -> CmdResult<(String, Option<PathBuf>)> {
     let root = repo_root(&app.state::<AppState>())?;
     let log_dir = app.path().app_log_dir().map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&log_dir).map_err(|e| e.to_string())?;
+    let log_path = log_dir.join("actualizacion.log");
     let log = Arc::new(Mutex::new(
-        std::fs::File::create(log_dir.join("actualizacion.log")).map_err(|e| e.to_string())?,
+        std::fs::File::create(&log_path).map_err(|e| e.to_string())?,
     ));
+    steps(app, &root, &log).map_err(|e| {
+        format!(
+            "{}. El detalle completo está en {}",
+            e.trim_end_matches('.'),
+            log_path.display()
+        )
+    })
+}
 
+fn steps(
+    app: &AppHandle,
+    root: &Path,
+    log: &Arc<Mutex<std::fs::File>>,
+) -> CmdResult<(String, Option<PathBuf>)> {
+    let (root, log) = (root.to_path_buf(), log.clone());
     step(app, "Bajando los cambios de GitHub");
-    let before = output("git", &["rev-parse", "HEAD"], &root)?;
-    let before = before.trim();
     stream(app, &log, "git", &["pull", "--ff-only"], &root).map_err(|e| {
         format!("{e}. Si cambiaste archivos en tu carpeta kaizu, guárdalos con git o descártalos y vuelve a intentar.")
     })?;
-    let changed = output(
-        "git",
-        &["diff", "--name-only", &format!("{before}..HEAD")],
-        &root,
-    )?;
 
-    if touched(&changed, &["pnpm-lock.yaml"]) {
-        step(app, "Instalando las dependencias de la interfaz");
-        stream(app, &log, "pnpm", &["install", "--frozen-lockfile"], &root)?;
-    }
+    // Siempre: si alguien hizo git pull a mano, el lockfile ya no sale en el
+    // diff pero node_modules puede seguir viejo. Si está al día tarda segundos.
+    step(app, "Revisando las dependencias de la interfaz");
+    stream(app, &log, "pnpm", &["install", "--frozen-lockfile"], &root)?;
 
     if cfg!(debug_assertions) {
         return Ok((
@@ -547,7 +556,9 @@ fn stream(
                     continue;
                 }
                 if let Ok(mut l) = last.lock() {
-                    *l = shown.clone();
+                    if l.is_empty() || !is_error_line(&l) || is_error_line(&shown) {
+                        *l = shown.clone();
+                    }
                 }
                 set(&app, |p| p.line = shown);
             }
@@ -614,10 +625,12 @@ mod tests {
     }
 
     #[test]
-    fn detecta_el_lockfile_cambiado() {
-        let changed = "apps/desktop/src/App.tsx\npnpm-lock.yaml\n";
-        assert!(touched(changed, &["pnpm-lock.yaml"]));
-        assert!(!touched(changed, &["Cargo.lock"]));
+    fn prefiere_la_linea_con_el_error() {
+        assert!(is_error_line("error TS2307: Cannot find module 'ts-fsrs'"));
+        assert!(!is_error_line(
+            " ELIFECYCLE  Command failed with exit code 1."
+        ));
+        assert!(!is_error_line("Compiling kaizu v0.6.0"));
     }
 
     #[test]

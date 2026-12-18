@@ -64,7 +64,7 @@ export const es = {
     words: "{{words}} palabras",
     lockedTag: "Aún no",
     lockedDocument:
-      "El resumen aparece cuando la IA lee el documento, la guía cuando apruebas conceptos y las tarjetas y preguntas cuando apruebas tarjetas.",
+      "El resumen aparece cuando pides Proponer conceptos y la IA lee la primera parte, la guía cuando apruebas conceptos y las tarjetas y preguntas cuando apruebas tarjetas.",
   },
   concepts: {
     title: "Conceptos",

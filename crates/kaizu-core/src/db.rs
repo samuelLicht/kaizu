@@ -10,6 +10,7 @@ use crate::{Error, Result};
 const MIGRATIONS: &[(i64, &str)] = &[
     (1, include_str!("migrations/0001_inicial.sql")),
     (2, include_str!("migrations/0002_biblioteca.sql")),
+    (3, include_str!("migrations/0003_titulos.sql")),
 ];
 
 /// Versión más alta que conoce esta compilación.
@@ -145,5 +146,27 @@ mod tests {
             .query_row("SELECT COUNT(*) FROM chunks_fts", [], |r| r.get(0))
             .unwrap();
         assert_eq!(n_fts, 0);
+    }
+
+    #[test]
+    fn los_titulos_en_minuscula_pasan_a_mayuscula() {
+        let conn = open_in_memory().unwrap();
+        conn.execute_batch(
+            "INSERT INTO documents (id, hash, kind, title, file_name) VALUES
+                 (1, 'a', 'pdf', 'redes', 'a.pdf'),
+                 (2, 'b', 'pdf', 'iPhone y redes', 'b.pdf'),
+                 (3, 'c', 'pdf', '1984', 'c.pdf');",
+        )
+        .unwrap();
+        conn.execute_batch(include_str!("migrations/0003_titulos.sql"))
+            .unwrap();
+        let titles: Vec<String> = conn
+            .prepare("SELECT title FROM documents ORDER BY id")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .map(|t| t.unwrap())
+            .collect();
+        assert_eq!(titles, ["Redes", "iPhone y redes", "1984"]);
     }
 }

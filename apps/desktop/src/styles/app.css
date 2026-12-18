@@ -479,6 +479,30 @@ kbd {
   cursor: not-allowed;
 }
 
+/* Todavía no hacen nada: se ven apagadas para que no parezcan rotas. */
+.guide-card[aria-disabled="true"] .guide-name,
+.guide-card[aria-disabled="true"] .guide-desc {
+  opacity: 0.62;
+}
+
+.guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.guide-tag {
+  flex: none;
+  padding: 2px var(--s-2);
+  border: 1px solid var(--r-border);
+  border-radius: 999px;
+  font-size: var(--fs-12);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--r-text-2);
+}
+
 .guide-name {
   font-weight: 600;
   font-size: var(--fs-16);

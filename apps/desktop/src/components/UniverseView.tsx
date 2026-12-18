@@ -1,6 +1,6 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { SKY, placePlanets, type Planet } from "../lib/planets";
+import { SKY, placePlanets, shortLabel, type Planet } from "../lib/planets";
 import { backgroundStars } from "../lib/stars";
 
 interface Props {
@@ -97,8 +97,9 @@ export function UniverseView({
               {p.moons.map((m, i) => (
                 <circle key={i} className="moon" cx={m.x} cy={m.y} r={m.r} />
               ))}
+              <title>{p.name}</title>
               <text className="planet-name" x={p.x} y={p.y + p.r + 28} textAnchor="middle">
-                {p.name}
+                {shortLabel(p.name)}
               </text>
             </g>
           ))}

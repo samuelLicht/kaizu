@@ -71,7 +71,10 @@ export function PlanetPanel({ planet, isExample, onClose, onRead }: Props) {
           {GUIDES.map((g) => (
             <li key={g}>
               <button type="button" className="guide-card" aria-disabled="true" aria-describedby="panel-soon">
-                <span className="guide-name">{t(`panel.${g}`)}</span>
+                <span className="guide-head">
+                  <span className="guide-name">{t(`panel.${g}`)}</span>
+                  <span className="guide-tag">{t("panel.soonTag")}</span>
+                </span>
                 <span className="guide-desc">{t(`panel.${g}Desc`)}</span>
               </button>
             </li>

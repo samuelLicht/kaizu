@@ -70,6 +70,22 @@ export const EXAMPLE_PLANETS: Planet[] = [
 
 const HUES: Hue[] = ["violeta", "turquesa", "ambar", "coral"];
 
+const KIND_LABEL: Record<DocumentSummary["kind"], string> = { pdf: "PDF", docx: "Word" };
+
+/** Caracteres que caben bajo un planeta sin chocar con los vecinos. */
+export const MAX_LABEL = 28;
+
+/** Acorta un nombre largo para el universo; el nombre completo va aparte. */
+export function shortLabel(name: string, max = MAX_LABEL): string {
+  const chars = [...name];
+  if (chars.length <= max) return name;
+  const cut = chars.slice(0, max - 1).join("");
+  // Corta en el último espacio si no se pierde demasiado.
+  const space = cut.lastIndexOf(" ");
+  const base = space >= max * 0.6 ? cut.slice(0, space) : cut;
+  return `${base.replace(/[\s·,;:–-]+$/u, "")}…`;
+}
+
 /** Lunas que se dibujan como mucho alrededor de un planeta. */
 const MAX_MOONS = 6;
 
@@ -79,9 +95,19 @@ const MAX_MOONS = 6;
  * y sus lunas son las secciones de primer nivel.
  */
 export function documentPlanets(docs: DocumentSummary[]): Planet[] {
+  const seen = new Map<string, number>();
+  for (const doc of docs) {
+    const key = doc.title.trim().toLocaleLowerCase("es");
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+  }
   return docs.map((doc) => ({
     id: `doc-${doc.id}`,
-    name: doc.title,
+    // Si dos documentos se llaman igual (el PDF y el Word de lo mismo), se
+    // dice cuál es cuál para poder distinguirlos en el universo.
+    name:
+      (seen.get(doc.title.trim().toLocaleLowerCase("es")) ?? 0) > 1
+        ? `${doc.title} (${KIND_LABEL[doc.kind]})`
+        : doc.title,
     hue: HUES[doc.id % HUES.length]!,
     modules: doc.topSections.slice(0, MAX_MOONS),
     concepts: 0,

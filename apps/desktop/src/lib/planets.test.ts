@@ -1,4 +1,4 @@
-import { EXAMPLE_PLANETS, SKY, documentPlanets, placePlanets } from "./planets";
+import { EXAMPLE_PLANETS, MAX_LABEL, SKY, documentPlanets, placePlanets, shortLabel } from "./planets";
 
 describe("placePlanets", () => {
   const placed = placePlanets(EXAMPLE_PLANETS);
@@ -54,5 +54,28 @@ describe("documentPlanets", () => {
     expect(book!.weight).toBeGreaterThan(notes!.weight);
     expect(huge!.weight).toBeLessThanOrEqual(30);
     expect(notes!.weight).toBeGreaterThanOrEqual(4);
+  });
+
+  it("dice si es PDF o Word cuando dos documentos se llaman igual", () => {
+    const pdf = { ...doc(1, 800), title: "Redes" };
+    const word = { ...doc(2, 800), title: "redes", kind: "docx" as const };
+    const other = { ...doc(3, 800), title: "Cálculo" };
+    expect(documentPlanets([pdf, word, other]).map((p) => p.name)).toEqual([
+      "Redes (PDF)",
+      "redes (Word)",
+      "Cálculo",
+    ]);
+  });
+});
+
+describe("shortLabel", () => {
+  it("deja igual un nombre corto", () => {
+    expect(shortLabel("Redes")).toBe("Redes");
+  });
+
+  it("acorta un nombre largo por una palabra y le pone puntos suspensivos", () => {
+    const label = shortLabel("Práctica · Almacén de productos · DevOps");
+    expect([...label].length).toBeLessThanOrEqual(MAX_LABEL);
+    expect(label).toBe("Práctica · Almacén de…");
   });
 });

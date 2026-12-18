@@ -44,6 +44,7 @@ export const es = {
     cardsDesc: "Preguntas y respuestas que vuelven cuando estás por olvidarlas.",
     questions: "Preguntas de práctica",
     questionsDesc: "Ejercicios para comprobar si lo entendiste.",
+    soonTag: "Próxima fase",
     soon: "Se crean con la IA local cuando importes tu primer documento.",
     soonDocument: "Las guías las arma la IA local en una próxima fase. Por ahora puedes leer y buscar.",
     modulesTitle: "Lunas: los módulos",

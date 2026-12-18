@@ -57,7 +57,7 @@ pub fn hash_file(path: &Path) -> Result<String> {
         .collect())
 }
 
-/// Título legible a partir del nombre del archivo: «apuntes_calculo-2» → «apuntes calculo 2».
+/// Título legible a partir del nombre del archivo: «apuntes_calculo-2» → «Apuntes calculo 2».
 pub fn title_from_file_name(name: &str) -> String {
     let stem = Path::new(name)
         .file_stem()
@@ -68,10 +68,10 @@ pub fn title_from_file_name(name: &str) -> String {
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ");
-    if clean.is_empty() {
-        "Documento sin nombre".into()
-    } else {
-        clean
+    let mut chars = clean.chars();
+    match chars.next() {
+        None => "Documento sin nombre".into(),
+        Some(first) => first.to_uppercase().chain(chars).collect(),
     }
 }
 
@@ -418,14 +418,16 @@ mod tests {
     fn titulos_legibles() {
         assert_eq!(
             title_from_file_name("apuntes_calculo-2.pdf"),
-            "apuntes calculo 2"
+            "Apuntes calculo 2"
         );
+        assert_eq!(title_from_file_name("álgebra.docx"), "Álgebra");
+        assert_eq!(title_from_file_name("___.pdf"), "Documento sin nombre");
         assert_eq!(
             pick_title(Some("Microsoft Word - tarea.doc"), "tarea.pdf"),
-            "tarea"
+            "Tarea"
         );
         assert_eq!(pick_title(Some("  1984  "), "x.pdf"), "1984");
-        assert_eq!(pick_title(None, "redes.docx"), "redes");
+        assert_eq!(pick_title(None, "redes.docx"), "Redes");
     }
 
     #[test]

@@ -66,6 +66,21 @@ await page.waitForTimeout(300);
 await page.screenshot({ path: join(out, "93-universo-arrastrado.png") });
 console.log("panel abierto tras arrastrar:", await page.locator(".planet-panel").count());
 
+// Vista 3D: solo para revisar.
+await page.getByRole("button", { name: "Ver el universo en 3D" }).click();
+await page.locator(".universe-space canvas").waitFor();
+await page.waitForTimeout(2500);
+await page.screenshot({ path: join(out, "94-universo-3d.png") });
+const box = await page.locator(".universe-space canvas").boundingBox();
+const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+await page.mouse.move(mid.x, mid.y);
+await page.mouse.down();
+await page.mouse.move(mid.x + 260, mid.y - 120, { steps: 15 });
+await page.mouse.up();
+await page.waitForTimeout(800);
+await page.screenshot({ path: join(out, "95-universo-3d-girado.png") });
+await page.getByRole("button", { name: "Ver el universo en 3D" }).click();
+
 // En el teléfono solo para revisar que la demo se vea bien; no va al README.
 const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
 await phone.goto(url);

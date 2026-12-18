@@ -63,4 +63,9 @@ describe("UniverseView, acercar y mover", () => {
     await user.click(screen.getByRole("button", { name: /Abrir Redes/ }));
     expect(onSelect).toHaveBeenCalledWith("a");
   });
+
+  it("sin WebGL no ofrece la vista 3D", () => {
+    setup();
+    expect(screen.queryByRole("button", { name: /3D/ })).toBeNull();
+  });
 });

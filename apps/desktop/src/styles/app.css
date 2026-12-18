@@ -271,6 +271,48 @@ kbd {
   vector-effect: non-scaling-stroke;
 }
 
+.universe-space {
+  position: absolute !important;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.universe-space:active {
+  cursor: grabbing;
+}
+
+body[data-space-hover] .universe-space {
+  cursor: pointer;
+}
+
+/* En 3D el fondo de estrellas gira con la cámara, así que el fondo plano sobra. */
+.universe[data-view="3d"] .universe-sky {
+  display: none;
+}
+
+.universe-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--u-muted);
+}
+
+.map-mode {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.map-mode[aria-pressed="true"] {
+  background: var(--u-surface);
+  color: var(--u-accent);
+  box-shadow: inset 0 0 0 1px var(--u-accent);
+}
+
 .map-controls {
   position: absolute;
   left: var(--s-5);

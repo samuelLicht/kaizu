@@ -1,9 +1,31 @@
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { Suspense, lazy, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import type { SpaceControls } from "./Universe3D";
 import { useTranslation } from "react-i18next";
 import { SKY, labelLines, placePlanets, placeStars, type Planet } from "../lib/planets";
 import { backgroundStars } from "../lib/stars";
 import { useNarrow } from "../lib/useNarrow";
 import { useMapCamera } from "../lib/useMapCamera";
+
+// Three.js solo se descarga cuando alguien activa la vista 3D.
+const Universe3D = lazy(() => import("./Universe3D"));
+const VIEW_KEY = "kaizu.universo.vista";
+
+function supportsWebGL(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+function savedView(): "2d" | "3d" {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "3d" ? "3d" : "2d";
+  } catch {
+    return "2d";
+  }
+}
 
 interface Props {
   planets: Planet[];
@@ -68,6 +90,29 @@ export function UniverseView({
     return `${minX} ${minY} ${maxX - minX} ${maxY - minY}`;
   }, [narrow, placed, labelY]);
   const camera = useMapCamera(viewBox);
+  const webgl = useMemo(supportsWebGL, []);
+  const [view, setView] = useState<"2d" | "3d">(() => (webgl ? savedView() : "2d"));
+  const space = useRef<SpaceControls | null>(null);
+  const in3d = view === "3d";
+  function toggleView() {
+    const next = in3d ? "2d" : "3d";
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      // Sin almacenamiento la vista elegida dura hasta cerrar la app.
+    }
+  }
+  function onMapKey(e: KeyboardEvent<HTMLElement>) {
+    if (!in3d) return camera.onKeyDown(e);
+    const el = e.target as HTMLElement;
+    if (el.closest("input, textarea, [contenteditable='true']") || e.ctrlKey || e.metaKey || e.altKey) return;
+    const act = { "+": "zoomIn", "=": "zoomIn", "-": "zoomOut", _: "zoomOut", "0": "reset" } as const;
+    const name = act[e.key as keyof typeof act];
+    if (!name) return;
+    e.preventDefault();
+    space.current?.[name]();
+  }
   const activePlanet = selectedId ?? placedStars.find((s) => s.id === selectedStar)?.planetId ?? null;
 
   function onPlanetKey(e: KeyboardEvent<SVGGElement>, id: string) {
@@ -82,7 +127,8 @@ export function UniverseView({
       className="universe"
       aria-label={t("universe.label")}
       data-has-selection={selectedId !== null || selectedStar !== null}
-      onKeyDown={camera.onKeyDown}
+      onKeyDown={onMapKey}
+      data-view={view}
     >
       <svg className="universe-sky" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         {sky.map((s, i) => (
@@ -90,7 +136,35 @@ export function UniverseView({
         ))}
       </svg>
 
-      {placed.length > 0 && (
+      {placed.length > 0 && in3d && (
+        <>
+          <Suspense fallback={<p className="universe-loading">{t("universe.loading3d")}</p>}>
+            <Universe3D
+              planets={placed}
+              stars={placedStars}
+              selectedId={selectedId}
+              selectedStar={selectedStar}
+              onSelect={onSelect}
+              onSelectStar={onSelectStar}
+              controls={space}
+            />
+          </Suspense>
+          {/* La vista 3D no se recorre con el teclado: estos botones abren los mismos planetas. */}
+          <ul className="visually-hidden" aria-label={t("universe.planets")}>
+            {placed.map((p) => (
+              <li key={p.id}>
+                <button type="button" aria-pressed={selectedId === p.id} onClick={() => onSelect(p.id)}>
+                  {p.document
+                    ? t("universe.openDocument", { name: p.name })
+                    : t("universe.openPlanet", { name: p.name, count: p.concepts })}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {placed.length > 0 && !in3d && (
         <svg
           ref={camera.ref}
           className="universe-map"
@@ -242,13 +316,25 @@ export function UniverseView({
 
       {placed.length > 0 && (
         <div className="map-controls" role="group" aria-label={t("universe.view")}>
+          {webgl && (
+            <button
+              type="button"
+              className="map-button map-mode"
+              aria-pressed={in3d}
+              aria-label={t("universe.view3d")}
+              title={t("universe.view3d")}
+              onClick={toggleView}
+            >
+              3D
+            </button>
+          )}
           <button
             type="button"
             className="map-button"
             aria-label={t("universe.zoomIn")}
             title={t("universe.zoomIn")}
-            disabled={!camera.canZoomIn}
-            onClick={camera.zoomIn}
+            disabled={!in3d && !camera.canZoomIn}
+            onClick={in3d ? () => space.current?.zoomIn() : camera.zoomIn}
           >
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M8 3v10M3 8h10" />
@@ -259,8 +345,8 @@ export function UniverseView({
             className="map-button"
             aria-label={t("universe.zoomOut")}
             title={t("universe.zoomOut")}
-            disabled={!camera.canZoomOut}
-            onClick={camera.zoomOut}
+            disabled={!in3d && !camera.canZoomOut}
+            onClick={in3d ? () => space.current?.zoomOut() : camera.zoomOut}
           >
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M3 8h10" />
@@ -271,8 +357,8 @@ export function UniverseView({
             className="map-button"
             aria-label={t("universe.fit")}
             title={t("universe.fit")}
-            disabled={camera.atHome}
-            onClick={camera.reset}
+            disabled={!in3d && camera.atHome}
+            onClick={in3d ? () => space.current?.reset() : camera.reset}
           >
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
@@ -281,7 +367,7 @@ export function UniverseView({
         </div>
       )}
 
-      {placed.length > 0 && selectedId === null && <p className="universe-hint">{t("universe.hint")}</p>}
+      {placed.length > 0 && selectedId === null && <p className="universe-hint">{t(in3d ? "universe.hint3d" : "universe.hint")}</p>}
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SKY, labelLines, placePlanets, placeStars, type Planet } from "../lib/planets";
 import { backgroundStars } from "../lib/stars";
 import { useNarrow } from "../lib/useNarrow";
+import { useMapCamera } from "../lib/useMapCamera";
 
 interface Props {
   planets: Planet[];
@@ -66,6 +67,7 @@ export function UniverseView({
     const maxY = Math.min(SKY.height, Math.max(...placed.map((p) => (labelY.get(p.id) ?? p.y) + 50)));
     return `${minX} ${minY} ${maxX - minX} ${maxY - minY}`;
   }, [narrow, placed, labelY]);
+  const camera = useMapCamera(viewBox);
   const activePlanet = selectedId ?? placedStars.find((s) => s.id === selectedStar)?.planetId ?? null;
 
   function onPlanetKey(e: KeyboardEvent<SVGGElement>, id: string) {
@@ -80,6 +82,7 @@ export function UniverseView({
       className="universe"
       aria-label={t("universe.label")}
       data-has-selection={selectedId !== null || selectedStar !== null}
+      onKeyDown={camera.onKeyDown}
     >
       <svg className="universe-sky" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         {sky.map((s, i) => (
@@ -89,8 +92,11 @@ export function UniverseView({
 
       {placed.length > 0 && (
         <svg
+          ref={camera.ref}
           className="universe-map"
-          viewBox={viewBox}
+          viewBox={camera.viewBox}
+          data-dragging={camera.dragging || undefined}
+          {...camera.handlers}
           preserveAspectRatio="xMidYMid meet"
           role="group"
           aria-label={t("universe.planets")}
@@ -232,6 +238,47 @@ export function UniverseView({
             </button>
           </div>
         )
+      )}
+
+      {placed.length > 0 && (
+        <div className="map-controls" role="group" aria-label={t("universe.view")}>
+          <button
+            type="button"
+            className="map-button"
+            aria-label={t("universe.zoomIn")}
+            title={t("universe.zoomIn")}
+            disabled={!camera.canZoomIn}
+            onClick={camera.zoomIn}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 3v10M3 8h10" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="map-button"
+            aria-label={t("universe.zoomOut")}
+            title={t("universe.zoomOut")}
+            disabled={!camera.canZoomOut}
+            onClick={camera.zoomOut}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="map-button"
+            aria-label={t("universe.fit")}
+            title={t("universe.fit")}
+            disabled={camera.atHome}
+            onClick={camera.reset}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
+            </svg>
+          </button>
+        </div>
       )}
 
       {placed.length > 0 && selectedId === null && <p className="universe-hint">{t("universe.hint")}</p>}

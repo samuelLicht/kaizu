@@ -46,6 +46,26 @@ await page.getByRole("button", { name: /^Abrir La célula y la energía/ }).loca
 await page.getByRole("button", { name: /^Guía de estudio/ }).click();
 await shot("07-guia");
 
+// Acercar con la rueda y arrastrar: solo para revisar, no va al README.
+await page.getByRole("navigation").getByRole("button", { name: "Universo" }).click();
+await page.keyboard.press("Escape");
+const body = await page.getByRole("button", { name: /^Abrir Redes de computadores/ }).locator(".planet-body").boundingBox();
+const at = { x: body.x + body.width / 2, y: body.y + body.height / 2 };
+await page.mouse.move(at.x, at.y);
+for (let i = 0; i < 6; i++) {
+  await page.mouse.wheel(0, -120);
+  await page.waitForTimeout(60);
+}
+await page.waitForTimeout(300);
+await page.screenshot({ path: join(out, "92-universo-acercado.png") });
+await page.mouse.move(at.x, at.y);
+await page.mouse.down();
+await page.mouse.move(at.x - 200, at.y - 80, { steps: 12 });
+await page.mouse.up();
+await page.waitForTimeout(300);
+await page.screenshot({ path: join(out, "93-universo-arrastrado.png") });
+console.log("panel abierto tras arrastrar:", await page.locator(".planet-panel").count());
+
 // En el teléfono solo para revisar que la demo se vea bien; no va al README.
 const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
 await phone.goto(url);

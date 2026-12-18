@@ -248,6 +248,85 @@ kbd {
   padding: calc(var(--topbar-h) + var(--s-4)) var(--s-6) var(--s-7);
 }
 
+.universe-map {
+  touch-action: none;
+  cursor: grab;
+}
+
+.universe-map[data-dragging] {
+  cursor: grabbing;
+}
+
+.universe-map[data-dragging] .planet,
+.universe-map[data-dragging] .concept-star {
+  cursor: grabbing;
+}
+
+/* Las líneas no engordan al acercar. */
+.orbit,
+.planet-halo {
+  vector-effect: non-scaling-stroke;
+}
+
+.map-controls {
+  position: absolute;
+  left: var(--s-5);
+  bottom: var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border: 1px solid var(--u-border);
+  border-radius: var(--radius-s);
+  background: var(--u-bg);
+}
+
+.map-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius-s) - 2px);
+  background: transparent;
+  color: var(--u-text-2);
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.map-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-button:hover:not(:disabled) {
+  background: var(--u-surface);
+  color: var(--u-text);
+}
+
+.map-button:active:not(:disabled) {
+  background: var(--u-border);
+}
+
+.map-button:focus-visible {
+  outline: 2px solid var(--u-accent);
+  outline-offset: 1px;
+}
+
+.map-button:disabled {
+  color: var(--u-muted);
+  opacity: 0.45;
+  cursor: default;
+}
+
 .orbit {
   fill: none;
   stroke: var(--u-border);
@@ -2928,6 +3007,12 @@ mark {
   .planet-name {
     font-size: 30px;
     stroke-width: 6px;
+  }
+
+  .map-controls {
+    left: var(--s-3);
+    bottom: auto;
+    top: calc(var(--topbar-h) + var(--s-3));
   }
 
   .universe-hint {

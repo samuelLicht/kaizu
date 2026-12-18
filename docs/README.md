@@ -2,7 +2,7 @@
 
 Kaizu (海図, "carta de navegación") es una app de escritorio para Windows que convierte tus PDF y documentos de Word en un mapa de conceptos que puedes estudiar: lees, preguntas con citas a la página y repasas con flashcards. Todo funciona en tu equipo, sin internet después de descargar el modelo, y con costo cero.
 
-Estado: plan aprobado. La fase 0 (esqueleto, identidad visual y CI) está en marcha.
+Estado: fases 0 a 5 listas (versión 0.6.0). La fase 6, la firma del instalador, espera tu permiso.
 
 | Documento | Qué contiene |
 |---|---|

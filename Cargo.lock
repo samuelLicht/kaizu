@@ -1806,7 +1806,7 @@ dependencies = [
 
 [[package]]
 name = "kaizu-core"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "log",
  "quick-xml",
@@ -1821,7 +1821,7 @@ dependencies = [
 
 [[package]]
 name = "kaizu-desktop"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "kaizu-core",
  "log",

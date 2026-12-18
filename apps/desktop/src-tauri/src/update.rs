@@ -41,6 +41,13 @@ pub struct UpdateCheck {
     pub dirty: bool,
     /// Kaizu corre con `pnpm dev`: se bajan los cambios, pero no se instala.
     pub dev: bool,
+    /// Versión de esta app.
+    pub installed: String,
+    /// Versión que hay en la carpeta, si se pudo leer.
+    pub folder_version: Option<String>,
+    /// La carpeta ya tiene una versión más nueva que la instalada (por ejemplo,
+    /// porque hiciste `git pull` a mano): falta compilarla e instalarla.
+    pub pending_build: bool,
 }
 
 #[derive(Serialize, Clone, Default)]
@@ -228,6 +235,28 @@ pub fn summarize(subjects: &[&str]) -> String {
 }
 
 /// ¿Alguno de los archivos cambiados es este?
+/// Lee la versión del `Cargo.toml` de la raíz del proyecto.
+pub fn workspace_version(cargo_toml: &str) -> Option<String> {
+    cargo_toml.lines().find_map(|line| {
+        let rest = line
+            .trim()
+            .strip_prefix("version")?
+            .trim_start()
+            .strip_prefix('=')?;
+        Some(rest.trim().trim_matches('"').to_string()).filter(|v| !v.is_empty())
+    })
+}
+
+/// Verdadero si `a` es una versión más nueva que `b` (números separados por puntos).
+pub fn is_newer(a: &str, b: &str) -> bool {
+    let parts = |v: &str| -> Vec<u64> {
+        v.split('.')
+            .map(|p| p.trim().parse().unwrap_or(0))
+            .collect()
+    };
+    parts(a) > parts(b)
+}
+
 pub fn touched(changed: &str, paths: &[&str]) -> bool {
     changed
         .lines()
@@ -315,12 +344,24 @@ fn check(state: &AppState) -> CmdResult<UpdateCheck> {
     )?
     .trim()
     .is_empty();
+    let installed = env!("CARGO_PKG_VERSION").to_string();
+    let folder_version = std::fs::read_to_string(root.join("Cargo.toml"))
+        .ok()
+        .and_then(|text| workspace_version(&text));
+    let pending_build = behind == 0
+        && !cfg!(debug_assertions)
+        && folder_version
+            .as_deref()
+            .is_some_and(|v| is_newer(v, &installed));
     Ok(UpdateCheck {
         folder: root.to_string_lossy().into_owned(),
         behind,
         summary: summarize(&subjects),
         dirty,
         dev: cfg!(debug_assertions),
+        installed,
+        folder_version,
+        pending_build,
     })
 }
 
@@ -560,6 +601,16 @@ mod tests {
             Some(new.0)
         );
         assert_eq!(pick_installer(vec![old], start), None);
+    }
+
+    #[test]
+    fn lee_la_version_de_la_carpeta() {
+        let toml = "[workspace]\nmembers = []\n\n[workspace.package]\nversion = \"0.6.0\"\nedition = \"2021\"\n";
+        assert_eq!(workspace_version(toml).as_deref(), Some("0.6.0"));
+        assert!(is_newer("0.6.0", "0.3.1"));
+        assert!(is_newer("0.10.0", "0.9.2"));
+        assert!(!is_newer("0.6.0", "0.6.0"));
+        assert!(!is_newer("0.5.0", "0.6.0"));
     }
 
     #[test]

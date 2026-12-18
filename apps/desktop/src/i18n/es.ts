@@ -299,6 +299,9 @@ export const es = {
     chooseFolder: "Elegir carpeta",
     changeFolder: "Cambiar carpeta",
     upToDate: "Ya tienes la versión más reciente.",
+    notInstalled:
+      "Tu carpeta ya tiene la versión {{folder}}, pero esta app es la {{installed}}. Falta compilarla e instalarla.",
+    install: "Instalar la {{folder}}",
     available_one: "Hay {{count}} cambio nuevo en GitHub",
     available_other: "Hay {{count}} cambios nuevos en GitHub",
     dirty: "Tu carpeta kaizu tiene cambios sin guardar en git. Guárdalos o descártalos antes de actualizar.",

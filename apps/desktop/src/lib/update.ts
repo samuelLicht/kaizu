@@ -5,6 +5,10 @@ import { open } from "@tauri-apps/plugin-dialog";
 export interface UpdateCheck {
   folder: string;
   behind: number;
+  installed: string;
+  folderVersion: string | null;
+  /** La carpeta ya tiene una versión más nueva que la instalada; falta compilarla. */
+  pendingBuild: boolean;
   summary: string;
   dirty: boolean;
   dev: boolean;

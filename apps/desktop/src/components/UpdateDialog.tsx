@@ -121,7 +121,15 @@ export function UpdateDialog({ onClose }: Props) {
           {view.kind === "error" && <p className="error-text">{view.message}</p>}
 
           {view.kind === "ready" &&
-            (view.check.behind === 0 ? (
+            (view.check.behind === 0 && view.check.pendingBuild ? (
+              <>
+                <p>
+                  {t("update.notInstalled", { folder: view.check.folderVersion, installed: view.check.installed })}
+                </p>
+                {view.check.dirty && <p className="warning-text">{t("update.dirty")}</p>}
+                {!view.check.dirty && <p className="muted">{t("update.howLong")}</p>}
+              </>
+            ) : view.check.behind === 0 ? (
               <p>{t("update.upToDate")}</p>
             ) : (
               <>
@@ -168,9 +176,11 @@ export function UpdateDialog({ onClose }: Props) {
               {t("update.chooseFolder")}
             </button>
           )}
-          {view.kind === "ready" && view.check.behind > 0 && (
+          {view.kind === "ready" && (view.check.behind > 0 || view.check.pendingBuild) && (
             <button type="button" className="primary-button" disabled={view.check.dirty} onClick={begin}>
-              {t("update.start")}
+              {view.check.behind > 0
+                ? t("update.start")
+                : t("update.install", { folder: view.check.folderVersion })}
             </button>
           )}
         </div>

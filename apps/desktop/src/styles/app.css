@@ -251,6 +251,9 @@ kbd {
 .universe-map {
   touch-action: none;
   cursor: grab;
+  /* Arrastrar mueve el mapa; no selecciona los nombres de los planetas. */
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .universe-map[data-dragging] {

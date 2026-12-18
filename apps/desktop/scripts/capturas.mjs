@@ -19,7 +19,16 @@ await page.goto(url);
 await page.getByRole("button", { name: /^Abrir Redes de computadores/ }).waitFor();
 await shot("01-universo");
 
-await page.getByRole("button", { name: /^Abrir Redes de computadores/ }).click();
+const redes = page.getByRole("button", { name: /^Abrir Redes de computadores/ });
+for (let i = 0; i < 3; i++) {
+  console.log("caja", JSON.stringify(await redes.boundingBox()));
+  await page.waitForTimeout(150);
+}
+await page.screenshot({ path: join(out, "00-antes-de-abrir.png") });
+await redes.click({ timeout: 8000 }).catch(async (e) => {
+  console.log("clic normal falló:", e.message.split("\n")[0]);
+  await redes.click({ force: true });
+});
 await shot("02-planeta");
 
 await page.keyboard.press("Escape");

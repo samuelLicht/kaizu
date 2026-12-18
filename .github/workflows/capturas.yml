@@ -37,6 +37,7 @@ jobs:
           name: capturas
           path: capturas
       - name: Dejar las capturas en la rama capturas
+        if: always()
         run: |
           mkdir -p /tmp/salida && cp capturas/*.png /tmp/salida/
           git config user.name "Samuel Díaz"

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
+import { AskView, type AskEntry } from "./components/AskView";
 import { CommandPalette, type Command } from "./components/CommandPalette";
 import { DocumentReader, type DocumentReaderHandle, type ReaderGoal } from "./components/DocumentReader";
 import { ImportTray } from "./components/ImportTray";
@@ -10,6 +11,7 @@ import { TopBar, type View } from "./components/TopBar";
 import { UniverseView } from "./components/UniverseView";
 import { UpdateDialog } from "./components/UpdateDialog";
 import { isDesktop, loadAppInfo, searchDocuments, type AppInfo, type SearchHit } from "./lib/backend";
+import type { Source } from "./lib/ai";
 import { EXAMPLE_PLANETS, documentPlanets } from "./lib/planets";
 import { shortcutFor } from "./lib/shortcuts";
 import { useAutoHide } from "./lib/useAutoHide";
@@ -26,8 +28,12 @@ export function App() {
   const [updateOpen, setUpdateOpen] = useState(false);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [reading, setReading] = useState<{ id: number; goal: ReaderGoal | null } | null>(null);
+  const [reading, setReading] = useState<{ id: number; goal: ReaderGoal | null; fromAsk?: boolean } | null>(
+    null,
+  );
   const [dropping, setDropping] = useState(false);
+  const [askScope, setAskScope] = useState<number | null>(null);
+  const [askHistory, setAskHistory] = useState<AskEntry[]>([]);
   const readerRef = useRef<DocumentReaderHandle>(null);
   const library = useLibrary();
   const desktop = isDesktop();
@@ -51,8 +57,8 @@ export function App() {
     };
   }, []);
 
-  const openDocument = useCallback((id: number, goal: ReaderGoal | null = null) => {
-    setReading({ id, goal });
+  const openDocument = useCallback((id: number, goal: ReaderGoal | null = null, fromAsk = false) => {
+    setReading({ id, goal, fromAsk });
     setSelectedId(null);
     setView("reader");
   }, []);
@@ -102,6 +108,15 @@ export function App() {
   }, [desktop, library.enqueue]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const switchView = useCallback(() => setView((v) => (v === "universe" ? "reader" : "universe")), []);
+  const askAbout = useCallback((documentId: number | null) => {
+    setAskScope(documentId);
+    setSelectedId(null);
+    setView("ask");
+  }, []);
+  const openSource = useCallback(
+    (s: Source) => openDocument(s.documentId, { page: s.page ?? undefined, block: s.block ?? undefined }, true),
+    [openDocument],
+  );
   const closePanel = useCallback(() => setSelectedId(null), []);
   const hideExample = useCallback(() => {
     setShowExample(false);
@@ -136,6 +151,7 @@ export function App() {
           setView("reader");
         },
       },
+      { id: "ask", label: t("palette.ask"), disabled: !desktop, run: () => askAbout(null) },
       { id: "update", label: t("palette.update"), run: () => setUpdateOpen(true) },
     ];
     if (docPlanets.length === 0) {
@@ -153,7 +169,7 @@ export function App() {
       );
     }
     return list;
-  }, [t, desktop, pickFiles, switchView, showExample, hideExample, docPlanets.length]);
+  }, [t, desktop, pickFiles, switchView, askAbout, showExample, hideExample, docPlanets.length]);
 
   return (
     <div className="shell">
@@ -182,16 +198,30 @@ export function App() {
               isExample={usingExample}
               onClose={closePanel}
               onRead={(id) => openDocument(id)}
+              onAsk={desktop ? askAbout : undefined}
             />
           )}
         </div>
+      ) : view === "ask" ? (
+        <AskView
+          docs={library.docs}
+          scope={askScope}
+          onScope={setAskScope}
+          history={askHistory}
+          onHistory={setAskHistory}
+          onOpenSource={openSource}
+        />
       ) : readingDoc ? (
         <DocumentReader
           key={readingDoc.id}
           ref={readerRef}
           doc={readingDoc}
           goal={reading?.goal ?? null}
-          onBack={() => setReading(null)}
+          backTo={reading?.fromAsk ? "ask" : "library"}
+          onBack={() => {
+            if (reading?.fromAsk) setView("ask");
+            setReading(null);
+          }}
         />
       ) : (
         <LibraryView

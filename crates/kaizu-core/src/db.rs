@@ -11,6 +11,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (1, include_str!("migrations/0001_inicial.sql")),
     (2, include_str!("migrations/0002_biblioteca.sql")),
     (3, include_str!("migrations/0003_titulos.sql")),
+    (4, include_str!("migrations/0004_vectores.sql")),
 ];
 
 /// Versión más alta que conoce esta compilación.

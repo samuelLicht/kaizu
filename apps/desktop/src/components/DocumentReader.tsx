@@ -27,6 +27,8 @@ interface Props {
   doc: DocumentSummary;
   goal: ReaderGoal | null;
   onBack: () => void;
+  /** A dónde vuelve el botón de atrás. */
+  backTo?: "library" | "ask";
 }
 
 type Mode = "pages" | "text";
@@ -43,7 +45,7 @@ function readNight(): boolean {
 
 /** Lector de un documento: páginas del PDF o texto corrido, con índice y búsqueda. */
 export const DocumentReader = forwardRef<DocumentReaderHandle, Props>(function DocumentReader(
-  { doc, goal, onBack },
+  { doc, goal, onBack, backTo = "library" },
   ref,
 ) {
   const { t } = useTranslation();
@@ -144,11 +146,13 @@ export const DocumentReader = forwardRef<DocumentReaderHandle, Props>(function D
   return (
     <main className="doc-reader" aria-labelledby="doc-title">
       <header className="doc-toolbar">
-        <button type="button" className="ghost-button" aria-label={t("reader.backLabel")} onClick={onBack}>
+        <button type="button" className="ghost-button" aria-label={t(backTo === "ask" ? "reader.backAskLabel" : "reader.backLabel")}
+          onClick={onBack}
+        >
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span>{t("reader.back")}</span>
+          <span>{t(backTo === "ask" ? "reader.backAsk" : "reader.back")}</span>
         </button>
         <h1 id="doc-title" ref={headingRef} tabIndex={-1}>
           {doc.title}

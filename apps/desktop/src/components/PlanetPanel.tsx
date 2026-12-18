@@ -7,6 +7,7 @@ interface Props {
   isExample: boolean;
   onClose: () => void;
   onRead?: (documentId: number) => void;
+  onAsk?: (documentId: number) => void;
 }
 
 const fmt = new Intl.NumberFormat("es-CO");
@@ -14,7 +15,7 @@ const fmt = new Intl.NumberFormat("es-CO");
 const GUIDES = ["summary", "guide", "cards", "questions"] as const;
 
 /** Panel lateral con las guías de estudio de un planeta. */
-export function PlanetPanel({ planet, isExample, onClose, onRead }: Props) {
+export function PlanetPanel({ planet, isExample, onClose, onRead, onAsk }: Props) {
   const { t } = useTranslation();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const doc = planet.document;
@@ -62,6 +63,11 @@ export function PlanetPanel({ planet, isExample, onClose, onRead }: Props) {
           <button type="button" className="primary-button wide" onClick={() => onRead(doc.id)}>
             {t("panel.read")}
           </button>
+          {onAsk && (
+            <button type="button" className="secondary-button wide" onClick={() => onAsk(doc.id)}>
+              {t("panel.ask")}
+            </button>
+          )}
         </section>
       )}
 

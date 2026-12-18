@@ -130,6 +130,8 @@ fn store(
                     let _ = with_db(state, |db| library::delete(db, id));
                     format!("no pude guardar la copia del documento: {e}")
                 })?;
+            // Con la IA instalada, el documento nuevo se prepara para buscar por significado.
+            crate::ai::kick_indexing(app);
             Ok(Prepared::Done {
                 document_id: id,
                 title: doc.title.to_string(),

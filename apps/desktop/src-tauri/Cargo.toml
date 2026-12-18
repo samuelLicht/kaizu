@@ -23,3 +23,13 @@ tauri-plugin-single-instance = "2.5"
 tauri-plugin-log = "2"
 tauri-plugin-dialog = "2"
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+# Cliente HTTP sin TLS: solo habla con el motor de IA en 127.0.0.1.
+ureq = { version = "3.6", default-features = false, features = ["json"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+# Memoria de la tarjeta gráfica (DXGI), para elegir el modelo antes de descargar.
+windows = { version = "0.62", features = ["Win32_Graphics_Dxgi", "Win32_Foundation"] }
+
+[dev-dependencies]
+tempfile = "3"

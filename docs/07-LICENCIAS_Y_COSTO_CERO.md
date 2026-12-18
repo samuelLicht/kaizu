@@ -14,7 +14,6 @@ Comprobado el 17 de diciembre de 2026 en npm, crates.io y los archivos de licenc
 | ts-fsrs | MIT | [V] |
 | fsrs (Rust) | BSD-3-Clause | [V] |
 | rusqlite | MIT | [V] |
-| sqlite-vec | MIT o Apache-2.0 | [V] |
 | quick-xml, zip (DOCX) | MIT | [V] |
 | llama.cpp | MIT | [V] |
 | Ollama | MIT | [V] |
@@ -22,6 +21,7 @@ Comprobado el 17 de diciembre de 2026 en npm, crates.io y los archivos de licenc
 | IBM Plex Sans y Serif | OFL-1.1 | [V] |
 | SQLite | dominio público | [H] |
 | windows (DXGI) | MIT o Apache-2.0 | [V] |
+| ureq (cliente HTTP local con el motor) | MIT o Apache-2.0 | [V] |
 | sysinfo | MIT | [V] |
 | tauri-plugin-dialog (selector de carpetas) | Apache-2.0 o MIT | [V] |
 | Libros de prueba con licencia abierta | por confirmar uno por uno | [H] |

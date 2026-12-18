@@ -16,7 +16,7 @@ flowchart LR
     R[Repaso]
   end
   subgraph Core[Núcleo Rust]
-    DB[(SQLite + FTS5 + sqlite-vec)]
+    DB[(SQLite + FTS5 + vectores)]
     IMP[Importación]
     JOB[Cola de IA: un trabajo a la vez]
     HW[Detección de equipo]
@@ -39,7 +39,7 @@ flowchart LR
 | sections | capítulos y títulos con su rango de páginas |
 | chunks | fragmentos de texto con documento, sección y página inicial y final |
 | chunks_fts | índice FTS5 (búsqueda por palabras, BM25) |
-| chunks_vec | vectores de los fragmentos (sqlite-vec) |
+| chunk_vectors | vectores de los fragmentos, 1024 números por fragmento (decisión 029) |
 | disciplines / modules / concepts | planetas, satélites y estrellas |
 | concept_sources | qué fragmentos respaldan cada concepto |
 | proposals | conceptos y tarjetas propuestos por la IA, pendientes de tu aprobación |

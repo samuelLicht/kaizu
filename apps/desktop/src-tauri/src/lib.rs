@@ -1,3 +1,4 @@
+mod ai;
 mod library;
 mod update;
 
@@ -10,6 +11,7 @@ use tauri::{AppHandle, Manager, State};
 
 struct AppState {
     db: Mutex<Connection>,
+    ai: ai::AiRuntime,
     profile: Profile,
     hardware: Hardware,
     update: update::UpdateRuntime,
@@ -45,24 +47,6 @@ fn app_info(state: State<'_, AppState>) -> Result<AppInfo, String> {
     })
 }
 
-fn detect_hardware() -> Hardware {
-    // La memoria de la tarjeta gráfica se mide en la fase del motor de IA.
-    let ram_bytes = match sysinfo::System::new() {
-        Ok(mut sys) => {
-            sys.refresh_memory();
-            sys.total_memory()
-        }
-        Err(err) => {
-            log::warn!("no pude leer la memoria del equipo: {err}");
-            0
-        }
-    };
-    Hardware {
-        ram_bytes,
-        vram_bytes: None,
-    }
-}
-
 fn show_main_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
@@ -86,16 +70,20 @@ pub fn run() {
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             let db = kaizu_core::db::open(&data_dir.join("kaizu.db"))?;
-            let hardware = detect_hardware();
+            let ai = ai::AiRuntime::new(data_dir.join("ia"));
+            let hardware = ai.hardware();
             let profile = profile::classify(hardware);
             log::info!("perfil del equipo: {profile:?}");
             app.manage(AppState {
                 db: Mutex::new(db),
+                ai,
                 profile,
                 hardware,
                 update: update::UpdateRuntime::default(),
             });
             library::clean_staging(app.handle());
+            ai::start_idle_watch(app.handle().clone());
+            ai::resume_indexing(app.handle());
             show_main_window(app.handle());
             Ok(())
         })
@@ -116,7 +104,17 @@ pub fn run() {
             library::document_blocks,
             library::document_sections,
             library::search_documents,
+            ai::ai_status,
+            ai::ai_install,
+            ai::ai_cancel,
+            ai::ai_ask,
         ])
-        .run(tauri::generate_context!())
-        .expect("no se pudo iniciar Kaizu");
+        .build(tauri::generate_context!())
+        .expect("no se pudo iniciar Kaizu")
+        .run(|app, event| {
+            // Al cerrar, el motor de IA se apaga con Kaizu.
+            if let tauri::RunEvent::Exit = event {
+                app.state::<AppState>().ai.shutdown();
+            }
+        });
 }

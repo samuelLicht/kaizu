@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-export type View = "universe" | "reader";
+export type View = "universe" | "reader" | "ask";
 
 interface Props {
   hidden: boolean;
@@ -21,7 +21,7 @@ export function TopBar({ hidden, view, onChangeView, onOpenPalette, onOpenUpdate
         </span>
       </div>
       <nav className="view-tabs" aria-label={t("topbar.views")}>
-        {(["universe", "reader"] as const).map((v) => (
+        {(["universe", "reader", "ask"] as const).map((v) => (
           <button
             key={v}
             type="button"

@@ -7,20 +7,25 @@
 | Vectores | Qwen3-Embedding-0.6B (1024 dimensiones) | Apache-2.0 [V] |
 | Reordenar resultados (opcional) | Qwen3-Reranker-0.6B, solo en equipos con margen | Apache-2.0 [V] |
 
-Formato GGUF cuantizado. Se descargan de Hugging Face en la primera ejecución, con su hash verificado. Que la descarga sea gratis y sin cuenta se confirma en la prueba 6. [H]
+Formato GGUF cuantizado. Se descargan de Hugging Face, sin cuenta, solo cuando pulsas el botón que muestra el tamaño total. Cada archivo tiene su SHA-256 fijo en el código; si no coincide, se borra.
 
-## Perfiles de equipo (tamaños y velocidades se miden en la prueba 1)
-| Perfil | Equipo | Modelo de respuestas |
-|---|---|---|
-| Alto | GPU con 8 GB o más | Qwen3.5 de 4B a 9B |
-| Medio | GPU de 4 a 8 GB, o 16 GB de RAM | Qwen3.5 de 2B |
-| Liviano | 8 GB de RAM sin GPU | Qwen3.5 de 0.8B o 2B, y vista 2D |
+## Motor
+llama-server de llama.cpp (MIT), en su versión Vulkan si hay tarjeta de video o en la de solo procesador si no. Kaizu busca la versión estable más reciente en los lanzamientos de GitHub de ggml-org/llama.cpp, toma el zip de Windows que corresponde y lo acepta solo si GitHub publica su SHA-256 y el archivo coincide. Las descargas usan el curl que trae Windows y siguen donde quedaron si se cortan.
+
+Corren dos procesos en 127.0.0.1, en puertos libres al azar y con una clave nueva en cada arranque: uno para vectores y otro para respuestas. Se apagan tras 10 minutos sin uso y al cerrar Kaizu. Sus registros quedan en la carpeta `ia/registros` de los datos de Kaizu.
+
+## Perfiles de equipo (decisión 026)
+| Perfil | Equipo | Modelo de respuestas | Descarga total |
+|---|---|---|---|
+| Alto | Tarjeta con 8 GB o más | Qwen3.5 9B (Q4_K_M) | 6,4 GB |
+| Medio | Tarjeta de 4 a 8 GB | Qwen3.5 4B (Q4_K_M) | 3,4 GB |
+| Liviano | Sin tarjeta compatible | Qwen3.5 2B (Q4_K_M), con contexto de 4096 | 1,9 GB |
 Kaizu elige solo; no hay selector manual. Antes de descargar muestra el tamaño y pide permiso. El modelo se descarga de la memoria tras unos minutos sin uso.
 
 ## Preguntas con citas
-1. Búsqueda híbrida: palabras (FTS5, BM25) y significado (vectores), unidas con Reciprocal Rank Fusion.
-2. Reordenar los mejores resultados con el reranker si el perfil lo permite. [PoC]
-3. Si el mejor resultado no pasa un umbral, no se llama al modelo: "No lo encuentro en tus documentos". El umbral se calibra en la prueba 4.
+1. Búsqueda híbrida: palabras (FTS5, BM25) y significado (vectores, comparados uno a uno en Rust, decisión 029), 20 candidatos de cada lado unidos con Reciprocal Rank Fusion (k = 60).
+2. Reordenar los mejores resultados con el reranker si el perfil lo permite. [más adelante]
+3. Al modelo van los 3 mejores fragmentos. No hay umbral: si no tienen la respuesta, el modelo responde "No lo encuentro en tus documentos" (decisión 021).
 4. El modelo recibe solo los fragmentos numerados y responde citando sus números; Kaizu convierte cada número en "documento, página" con un enlace al lector.
 5. Una cita que no corresponde a un fragmento entregado se descarta y se avisa.
 

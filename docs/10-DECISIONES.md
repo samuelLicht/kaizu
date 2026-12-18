@@ -3,7 +3,7 @@
 | # | Decisión | Por qué | Estado |
 |---|---|---|---|
 | 001 | Tauri 2 + Rust + React | liviano, nativo en Windows, conocido por NOVA | tomada |
-| 002 | SQLite con FTS5 y sqlite-vec | una sola base local para texto, palabras y vectores | tomada |
+| 002 | SQLite con FTS5 y sqlite-vec | una sola base local para texto, palabras y vectores | cambiada por la 029 en lo de sqlite-vec |
 | 003 | Motor de IA en proceso aparte: llama-server con Vulkan, y su versión solo CPU para equipos sin tarjeta | prueba 1: pesa 77 MB contra 2,3 GB de Ollama, arranca más rápido, escribe más rápido en CPU (14 contra 9,9 tok/s con 4B) y en tarjeta queda cerca (70 contra 76 tok/s con 9B); Vulkan sirve también en tarjetas AMD e Intel | tomada |
 | 004 | Qwen3.5 por perfil + Qwen3-Embedding-0.6B | Apache-2.0, español, tamaños pequeños | tomada |
 | 005 | PDF.js para ver y extraer; DOCX en Rust | sin AGPL y sin binarios extra | tomada |
@@ -30,3 +30,4 @@
 | 026 | Perfiles de modelo: 9B con tarjeta de 8 GB o más, 4B con menos memoria de video, 2B solo con procesador | pruebas 1, 4 y 5: con tarjeta, 9B y 4B responden igual de bien en 1 s, y el 9B propone conceptos sin fallos; el 2B en CPU sigue siendo usable (2,3 s por respuesta) | tomada |
 | 027 | La propuesta de conceptos se valida al llegar (páginas del capítulo, sin repetidos) y se reintenta una vez si falla | prueba 5: aun con gramática, el 4B dio 1 salida inválida de 11 | tomada |
 | 028 | El PDF se lee en la interfaz con PDF.js (líneas con su posición) y el núcleo en Rust arma párrafos, títulos e índice; el DOCX se lee entero en Rust. Kaizu guarda una copia con el nombre de su SHA-256 | un solo lector de PDF para ver y para extraer, sin binarios extra; la copia no depende de que el archivo original siga en su lugar | tomada |
+| 029 | Los vectores se guardan en una tabla normal de SQLite y se comparan uno a uno en Rust, sin sqlite-vec | una biblioteca de estudio tiene miles de fragmentos (5 000 son unos 20 MB de vectores), que se comparan rápido sin índice, y así no hay que cargar una extensión nativa en Windows. Si una biblioteca crece a cientos de miles de fragmentos, se revisa | tomada |

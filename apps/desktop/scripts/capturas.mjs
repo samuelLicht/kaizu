@@ -26,7 +26,7 @@ await page.keyboard.press("Escape");
 await page.getByRole("button", { name: /^TCP,/ }).click();
 await shot("03-estrella");
 
-await page.getByRole("button", { name: "Repasar", exact: true }).click();
+await page.getByRole("navigation").getByRole("button", { name: /^Repasar/ }).click();
 await page.getByRole("heading", { name: /para hoy/ }).waitFor();
 await shot("04-repaso");
 
@@ -35,12 +35,12 @@ await page.keyboard.press("Space");
 await shot("05-tarjeta");
 
 await page.getByRole("button", { name: "Terminar" }).click();
-await page.getByRole("button", { name: "Biblioteca", exact: true }).click();
+await page.getByRole("navigation").getByRole("button", { name: "Biblioteca" }).click();
 await page.getByRole("button", { name: /La célula y la energía/ }).first().click();
 await page.getByRole("button", { name: /^\d+ estrellas$/ }).click();
 await shot("06-lector");
 
-await page.getByRole("button", { name: "Universo", exact: true }).click();
+await page.getByRole("navigation").getByRole("button", { name: "Universo" }).click();
 await page.getByRole("button", { name: /^Abrir La célula y la energía/ }).click();
 await page.getByRole("button", { name: /^Guía de estudio/ }).click();
 await shot("07-guia");

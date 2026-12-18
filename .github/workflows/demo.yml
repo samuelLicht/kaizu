@@ -1,8 +1,9 @@
 name: Demo web
 
-# Se publica a mano mientras GitHub Pages no esté activado en el repositorio
-# (Settings > Pages > Source: GitHub Actions).
+# Se publica en cada cambio a main y también se puede lanzar a mano.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
